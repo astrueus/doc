@@ -2,7 +2,11 @@
 
 ## Unreleased / Round 5
 
-其余任务（T14、T16；Vite / 搜索等见 Round 6）见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.0**。
+其余任务（T14、T16；Vite / 搜索等见 Round 6）见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.1**。
+
+## 2.4.1 — 2026-12-21
+
+无 Breaking。应用行为与 2.4.0 兼容，配置无需改动，直接替换发布包即可。
 
 ### Fixed
 
