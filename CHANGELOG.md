@@ -4,6 +4,14 @@
 
 其余任务（T14、T16；Vite / 搜索等见 Round 6）见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.0**。
 
+### Fixed
+
+- 打开未加入的项目时，「查询用户项目角色出错 -> … no row found」不再以 Error 级别输出（无角色属正常结果，权限判定不变）
+
+### Changed
+
+- 移除未使用的 `github.com/gomodule/redigo` 依赖
+
 ## 2.4.0 — 2026-12-21
 
 > **Breaking（缓存）**：文档 / 博客 / MCP Token 缓存改为 Aside（键前缀 `doc:v1:`）。旧 `Document.Id.*` / `blog-id-*` / `mcp:tok:` 不再命中，升级后首批请求回源数据库，随后自动预热。`cache=true` 时走 `cache_mode`（默认 `local`，不强制 Redis）；`cache_provider` 不再初始化 beego 业务缓存。升级前对照 `conf/app.conf.example` 补 `cache_mode` 等 Aside 配置；无需清 session、无需改 `DOC_*` 既有变量。
