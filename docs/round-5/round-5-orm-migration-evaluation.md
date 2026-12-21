@@ -11,7 +11,7 @@
 
 ### 1.1 目录（分层混乱）
 
-- [`internal/model/`](../../internal/model/) · 35 文件，**同时承担**：ORM 结构体、`Find*` / `To*Pager` 查询、少量业务动作（如 `RecursiveDocument`、`ReleaseContent`）、`*Result` 展示对象
+- [`internal/model/`](../../internal/model/) · 评估当时约 35 文件，**同时承担**：ORM 结构体、`Find*` / `To*Pager` 查询、少量业务动作（如 `RecursiveDocument`、`ReleaseContent`）、`*Result` 展示对象。T8 后多数 `*Result` 已迁 [`internal/dto/`](../../internal/dto/)
 - [`internal/repository/`](../../internal/repository/) · 5 文件，仅 `Document / Book / Member` 三个域做了薄封装（[`document_repo.go`](../../internal/repository/document_repo.go) 等）
 - [`internal/controller/`](../../internal/controller/) · 17 文件，**Controller 直接 `model.NewDocument().Find(id)`**，绕过 Repo
 - 无 `service` / `biz` 层；业务规则散落在 Controller 与 model
@@ -19,23 +19,24 @@
 ### 1.2 依赖分布
 
 - **每个 model 文件都直接 import `github.com/beego/beego/v2/client/orm`**（30 处，见 `Grep orm.NewOrm|beego/orm`）
-- Raw SQL 集中在 [`DocumentSearchResult.go`](../../internal/model/DocumentSearchResult.go)（`o.Raw(sql2, ...).QueryRows(...)`）
+- Raw SQL 搜索现集中在 [`internal/repository/document_search.go`](../../internal/repository/document_search.go)（`o.Raw(sql2, ...).QueryRows(...)`）；展示结构见 [`internal/dto/document_search.go`](../../internal/dto/document_search.go)
 - 表前缀依赖 `config.GetDatabasePrefix()`（不能直接下沉到生成器）
 
 ### 1.3 `*Result` 分布
 
+T8 后多数 `*Result` 已迁到 `internal/dto/`。当前落点：
+
 | 文件 | 类型 |
 |---|---|
-| [`BookResult.go`](../../internal/model/BookResult.go) | `BookResult` |
-| [`BlogResult.go`](../../internal/model/BlogResult.go) | `BlogResult` |
-| [`MemberResult.go`](../../internal/model/MemberResult.go) | `MemberRelationshipResult` / `SelectMemberResult` |
-| [`DocumentSearchResult.go`](../../internal/model/DocumentSearchResult.go) | `DocumentSearchResult` |
-| [`ConvertBookResult.go`](../../internal/model/ConvertBookResult.go) | `ConvertBookResult` |
-| [`AttachmentResult.go`](../../internal/model/AttachmentResult.go) | `AttachmentResult` |
-| [`DocumentHistory.go`](../../internal/model/DocumentHistory.go) | `DocumentHistorySimpleResult` |
-| [`comment_result.go`](../../internal/model/comment_result.go) | `CommentResult` |
+| [`internal/dto/book.go`](../../internal/dto/book.go) | `BookResult` / `ConvertBookResult` |
+| [`internal/dto/blog.go`](../../internal/dto/blog.go) | `BlogResult` |
+| [`internal/model/MemberResult.go`](../../internal/model/MemberResult.go) | `MemberRelationshipResult` / `SelectMemberResult`（暂留 model） |
+| [`internal/dto/document_search.go`](../../internal/dto/document_search.go) | `DocumentSearchResult` |
+| [`internal/dto/attachment.go`](../../internal/dto/attachment.go) | `AttachmentResult` |
+| [`internal/dto/document_history.go`](../../internal/dto/document_history.go) | `DocumentHistorySimpleResult` |
+| [`internal/dto/comment.go`](../../internal/dto/comment.go) | `CommentResult` |
 
-这些是纯展示 / 视图 DTO，**含查询逻辑的**（如 `BookResult.FindByIdentify`）需先抽 Repo 才能迁 dto（配合 T8）。
+这些是纯展示 / 视图 DTO。含查询逻辑的路径已随 T8/T9 抽到 Repo。
 
 ### 1.4 文件命名不统一
 
@@ -212,7 +213,7 @@ internal/
 | Session | Beego session 表 | 独立表，不动 |
 | `GetDatabasePrefix()` | 全 model 依赖 | 需在生成器 middleware 中兼容 |
 | Cache key | `Document.Id.<id>` 等硬编码 | 尽量不变；改在 Repo 内部 |
-| Raw SQL 搜索 | [`DocumentSearchResult.go`](../../internal/model/DocumentSearchResult.go) | 与搜索方案（T3 冻结）绑定；生成器不覆盖 raw 查询 |
+| Raw SQL 搜索 | [`internal/repository/document_search.go`](../../internal/repository/document_search.go) | 与搜索方案（Round 6 T3 冻结）绑定；生成器不覆盖 raw 查询 |
 
 ---
 

@@ -33,7 +33,7 @@ hsts_max_age = 31536000
 hsts_include_subdomains = false
 ```
 
-环境变量：与 [MINDOC→DOC](./round-5-env-mindoc-to-doc.md) 对齐，优先 `DOC_SECURITY_*` / `DOC_ENABLE_CSP` 等（具体键名在实施时列入 `app.conf.example`）。
+环境变量：与 [MINDOC→DOC](../round-5/round-5-env-mindoc-to-doc.md) 对齐，优先 `DOC_SECURITY_*` / `DOC_ENABLE_CSP` 等（具体键名在实施时列入 `app.conf.example`）。
 
 **默认全关**，避免上线打断现网（内联脚本、CDN、MCP 跨域）。
 

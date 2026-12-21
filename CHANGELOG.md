@@ -2,7 +2,7 @@
 
 ## Unreleased / Round 5
 
-其余任务（T14、T16；Vite / 搜索等见 Round 6）见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.1**。
+其余任务：T14 见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)；T16 联邦登录见 [2.4.x/p01-federated-auth](docs/2.4.x/p01-federated-auth/)；Vite / 搜索等见 [round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.1**。
 
 ## 2.4.1 — 2026-12-21
 

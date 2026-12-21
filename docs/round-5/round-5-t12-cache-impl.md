@@ -1,6 +1,6 @@
 # Round 5 · T12 · 缓存完全重构实施
 
-> 对应 [round-5-execution-plan.md §十三附 T12](./round-5-execution-plan.md#十三附t12--缓存-b-实施闸门)。  
+> 对应 [round-5-execution-plan.md §十三附 T12](./round-5-execution-plan.md#十三附t12--缓存完全重构实施4~7-天)。  
 > **依据：** [round-5-cache-evaluation.md](./round-5-cache-evaluation.md)（2026-08-05：完全重构，不兼容旧方案）。  
 > **状态：** ✅ T12-a/b/c/d 已落地（2026-08-31）。  
 > Document / Blog / MCP Token 均走 `GetOrLoad`。`beego_adapter.go` 仅留测试桩；启动不再初始化 beego 业务缓存。  

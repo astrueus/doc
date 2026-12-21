@@ -1,6 +1,6 @@
-# 2.4.0 · 联邦登录重构
+# 2.4.x · p01 · 联邦登录重构
 
-> 对应 Round 5 **T16**。实施文档在本目录；路线图任务索引见 [../round-5/round-5-t16-oauth2.md](../round-5/round-5-t16-oauth2.md)（跳转页）。  
+> 对应 Round 5 **T16**。实施文档在本目录。版本索引见 [../README.md](../README.md)。
 > 口径来源：知识库 [身份认证](https://doc.itopcms.com/docs/backend/backend-1f3sb20d3sq42) 及同章 OAuth / OIDC / Token；2026-09-01 已拍板。  
 > **状态：** 📝 文档已出，**未改业务代码**。用户明确说「落实 / 按文档改」后再编码。
 

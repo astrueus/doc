@@ -2,7 +2,7 @@
 
 > 本文是 [refactor-roadmap.md](../refactor-roadmap.md) Round 6 的可执行分解。  
 > **定位：** 承接 Round 5 **明确不再本轮处理**的项（2026-09-01）。编号沿用 R5（T3/T4/T6/T10/T11/T13），方便对照旧文档。  
-> **状态（2026-09-01）：** 📝 已划入，**未开工**。Round 5 剩余落地项仍是 **T14 对象存储**、**T16 联邦登录**。
+> **状态（2026-09-01）：** 📝 已划入，**未开工**。Round 5 剩余落地项仍是 **T14 对象存储**。联邦登录见 [2.4.x/p01-federated-auth](../2.4.x/p01-federated-auth/)。
 
 ---
 
@@ -52,7 +52,7 @@ kratos ① data → ② biz：按域，先 Document，与 Vite 无强依赖
 | T11 | CORS / CSP / HSTS | [round-6-t11-security-headers.md](./round-6-t11-security-headers.md) | ⏳ 建议 T6 后 |
 | T13 | 拆 bootstrap.go | 下文 §四 | ⏸ 待定 |
 
-Round 5 侧旧路径已改成跳转 stub：`docs/round-5/round-5-t6-vite.md` 等。
+Round 5 目录不再列出本轮任务；正文以本目录为准。
 
 ---
 
@@ -82,6 +82,6 @@ Round 2 B2。功能可用，不挡 T6/T14。若拆：`app.go` + `bootstrap.go` +
 
 ## 七、参考
 
-- [round-5-execution-plan.md](../round-5/round-5-execution-plan.md)（已完成项与 T14/T16）  
+- [round-5-execution-plan.md](../round-5/round-5-execution-plan.md)（已完成项与 T14）  
 - [round-4-execution-plan.md](../round-1-4/round-4-execution-plan.md) T9 Vite 底稿  
 - [round-5-orm-migration-evaluation.md](../round-5/round-5-orm-migration-evaluation.md)

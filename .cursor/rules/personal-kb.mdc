@@ -1,0 +1,13 @@
+---
+description: 个人知识库 MCP 不是本仓库文档；未点名时不要读写
+alwaysApply: true
+---
+
+# 个人知识库用途边界
+
+MCP `user-personal-kb`（界面名常见为 personal-kb、doc-remote）是个人或远程知识库，与本 Git 仓库的 `docs/` 不是同一处。工具参数里的「项目 / book」指知识库 book，不是本代码仓目录。
+
+- 业务文档、实施文档、CHANGELOG、执行计划只写仓库 `docs/`（见 AGENTS.md「文档输出目录」）
+- 用户未明确说「知识库 / personal-kb / doc-remote / 远程文档 / 个人笔记 / 同步到 wiki」时：禁止调用该 MCP 任何工具
+- 禁止把接口说明、执行计划、CHANGELOG、设计稿写入知识库
+- 禁止用 `search_document` / `list_books` / `get_document` 当作「查本仓库文档」
