@@ -64,9 +64,21 @@ fix(round4): 修复日志控制台体验与 Session 登录过滤器误判
 
 本仓库当前仅有 `docs/`，因此默认写入 `docs/`。
 
+## 改动范围
+
+用户限定范围或声明「已手动完成」时，按字面遵守，不要为完整而扩改。权威全文见 `.cursor/rules/change-scope.mdc`。
+
+- 「只改这个文件 / 仅改某方法 / 只处理 MCP」→ 只动指定范围
+- 「表 / 迁移 / 路由我已加好」→ 不要再生成或覆盖
+- 实现功能时，不要因为方案里写了迁移或发版就自行执行 `doc migrate`、发版脚本或 `git commit` / `push`。用户明确说「跑 migrate」「提交」「合入」，或执行 `/ship` 时，才做对应动作
+
+## 个人知识库
+
+MCP `user-personal-kb`（也常见为 doc-remote）是个人或远程知识库，不是本仓库 `docs/`。用户未明确说「知识库 / 远程文档」时，不要调用该 MCP，也不要把实施文档写进去。细则见 `.cursor/rules/personal-kb.mdc`。
+
 ## 项目执行标准
 
-写代码时看 `.cursor/rules/project-standards.mdc`。新功能先出实施文档：`.cursor/skills/feature-impl-doc/`（落盘 `docs/{预定版本}-{短名}/`）。代码审查：`.cursor/skills/code-review/`。
+写代码时看 `.cursor/rules/project-standards.mdc`。新功能先出实施文档：`.cursor/skills/impl-doc/`（落盘 `docs/{预定版本}/p{两位序号}-{短名}/`）。第一轮只出 README 和口径，存疑拍板后再写方案；接口说明须用户点名才写。代码审查：`.cursor/skills/code-review/`。
 
 ## 测试
 
@@ -119,5 +131,7 @@ Windows：`just run` 或 `powershell -File deployments/scripts/run.ps1`。不要
 | `.cursor/rules/decision-confirm.mdc` | 决策确认（Cursor 全文） |
 | `.cursor/rules/git-branch-retention.mdc` | 已合入功能分支保留约 3 条（Cursor 摘要） |
 | `.cursor/rules/project-standards.mdc` | 项目执行标准（目录、分层、编码） |
-| `.cursor/skills/feature-impl-doc/` | 先文档后代码（`docs/{版本}-{短名}/`） |
+| `.cursor/rules/change-scope.mdc` | 改动范围纪律（Cursor 全文） |
+| `.cursor/rules/personal-kb.mdc` | 个人知识库边界（Cursor 全文） |
+| `.cursor/skills/impl-doc/` | 先文档后代码（`docs/{版本}/p{两位序号}-{短名}/`；第一轮只出口径） |
 | `.cursor/skills/code-review/` | 按执行标准做代码审查 |

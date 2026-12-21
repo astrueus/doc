@@ -10,7 +10,7 @@
 > 同时汇总"顺带发现的技术债"与"前端现代化"两条支线，给出多轮可独立上线的迭代计划。
 >
 > **文档生成依据：** 当前仓库代码基线（2026-07 起）；进度以 **2026-08-03 / 分支** `v2.2.1` 为准。  
-> **总进度：** Round 1–2 ✅ · Round 3 MCP MVP ✅ · Round 3 §十七 P0 ✅ · Round 4 代码主线 ✅ · **Round 5 🔶 T12 已落地，T14/T16 待做** · **Round 6 📝 Vite/搜索等已划入未开工**。详见 [§七](#七迭代进度追踪)、[docs/README.md](./README.md)、[round-5-execution-plan.md](./round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](./round-6/round-6-execution-plan.md)。
+> **总进度：** Round 1–2 ✅ · Round 3 MCP MVP ✅ · Round 3 §十七 P0 ✅ · Round 4 代码主线 ✅ · **Round 5 🔶 T12 已落地，剩余 T14** · **Round 6 📝 Vite/搜索等已划入未开工**。联邦登录实施文档见 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/)。详见 [§七](#七迭代进度追踪)、[docs/README.md](./README.md)、[round-5-execution-plan.md](./round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](./round-6/round-6-execution-plan.md)。
 >
 > **相关文档：**
 >
@@ -20,7 +20,8 @@
 >   - [round-3-execution-plan.md](./round-1-4/round-3-execution-plan.md) — Round 3 · MCP Server（10 工具 + Bearer + 搜索）
 >   - [round-4-execution-plan.md](./round-1-4/round-4-execution-plan.md) — Round 4 · 模型 / 日志 / i18n / 前端（含完成度核查）
 >   - [round-4-coverage.md](./round-1-4/round-4-coverage.md) — Round 4 T10 测试基线
->   - [round-5-execution-plan.md](./round-5/round-5-execution-plan.md) — Round 5 · 工程化 + 对象存储 + OAuth2 + kratos 向分层评估  
+>   - [round-5-execution-plan.md](./round-5/round-5-execution-plan.md) — Round 5 · 工程化 + 对象存储 + kratos 向分层评估  
+>   - [2.4.x/](./2.4.x/) — 2.4 线实施文档（当前含 T16 联邦登录）  
 >   - [round-6-execution-plan.md](./round-6/round-6-execution-plan.md) — Round 6 · Vite / 搜索 / Controller / 安全头 / bootstrap
 > - **参考文档：**
 >   - [frontend-backend-split-migration-plan.md](./round-1-4/frontend-backend-split-migration-plan.md) — 前后端目录拆分（Round 2 目标目录已更新，附录 A/B 硬编码定位仍适用）
@@ -55,7 +56,7 @@
 | 数据库驱动  | `go-sql-driver/mysql` + `mattn/go-sqlite3`           | 稳定，无 PostgreSQL         |
 | MCP    | 官方 `modelcontextprotocol/go-sdk`；stdio + HTTP `/mcp` | ✅ Round 3 MVP + T13 P0  |
 | 前端     | Bootstrap 3.2 + jQuery + editor.md 等；P1 已去 IE / 补版本号 | ⏳ Vite → Round 6 T6            |
-| 搜索     | Web/MCP 现为 `LIKE`                                   | ⏸ FULLTEXT 旧方案冻结；等搜索方案重定义（Round 5 T3）       |
+| 搜索     | Web/MCP 现为 `LIKE`                                   | ⏸ FULLTEXT 旧方案冻结；等搜索方案重定义（[Round 6 T3](./round-6/search-redesign.md)）       |
 
 
 
@@ -112,7 +113,7 @@
 #### 现状
 
 - 无 MCP 相关代码，`go.mod` 无 MCP SDK 依赖。
-- 搜索只有 `models/DocumentSearchResult.go` 的 SQL `LIKE`，无倒排索引/向量搜索。
+- 搜索只有 `internal/repository/document_search.go` 的 SQL `LIKE`，无倒排索引/向量搜索。
 - 权限走 Session Cookie，MCP 无天然身份接入通道。
 - `MemberToken` **表是邮箱验证码用途**（含 `Email` / `SendTime` / `ValidTime` / 发送次数限制），**不能用于 MCP Bearer Token**。需新增 `member_api_tokens` 表（见下）。
 
@@ -603,7 +604,7 @@ type Cache interface {
 
 > 用户价值最高的一轮。**MCP 支持读写文档**，AI 助手直接接入。代码直接写在 Round 2 完成的最终目录（`internal/mcp/`），零重复搬迁。
 
-- [ ] **搜索最小方案**：MySQL FULLTEXT / SQLite FTS5 + 标题加权 — **⏸ 已移交 Round 5 T3，且 Round 5 决策暂不实施**（等重定义；过渡期 `LIKE`）
+- [ ] **搜索最小方案**：MySQL FULLTEXT / SQLite FTS5 + 标题加权 — **⏸ 已移交 [Round 6 T3](./round-6/search-redesign.md)**（等重定义；过渡期 `LIKE`）
 - [x] **MCP MVP · stdio**：官方 `modelcontextprotocol/go-sdk` v1.x，10 个工具（4 读 + 6 写）
   - [x] 读：`search_document` / `get_document` / `list_books` / `list_document_tree`
   - [x] 写：`create_document` / `update_document_content`（乐观锁）/ `append_document_content` / `update_document_meta` / `release_document` / `delete_document`（`confirm: true`）
@@ -615,12 +616,12 @@ type Cache interface {
 - [ ] **MCP 体验 P1（按需）**：upsert / get 截断 / search 带 identify + Book 写最小集 — **→ Round 5 T5**（`feat/r5-mcp-p1`）
 - [x] **Round 3 当时不做** MCP `create_book` / `update_book`；**Round 5 T5 起做最小集**（仍不做 `delete_book` / 封面）
 
-**风险：** 中。MCP 是新增功能，不影响存量；写工具通过现有 `BookRole` + 乐观锁 + `confirm` 参数控制风险。搜索改动限于 `models/DocumentSearchResult.go` + 建索引。
+**风险：** 中。MCP 是新增功能，不影响存量；写工具通过现有 `BookRole` + 乐观锁 + `confirm` 参数控制风险。搜索改动限于 `internal/repository/document_search.go` + 建索引。
 
 ### 🏅 Round 4：模型 / 日志 / 前端现代化（3~4 周，按需推进）
 
 > **进度（2026-08-03）：** 代码主线已合入 `v2.2.1`。详见 [round-4-execution-plan.md §十六](./round-1-4/round-4-execution-plan.md#十六追踪表)。  
-> **遗留移交：** 报告 / Vite / P1 / T11 / 分层债 → [Round 5](./round-5/round-5-execution-plan.md)。
+> **遗留移交：** 报告 / P1 / 分层债 → [Round 5](./round-5/round-5-execution-plan.md)；Vite / T11 → [Round 6](./round-6/round-6-execution-plan.md)。
 
 - [x] **模型层**：`BookModel` 拆解 + Repository 初版 + `md_` 硬编码修复（业务 SQL）
 - [x] **日志换** `uber-go/zap` + Lumberjack + beego/logs shim；stdio 禁 stdout
@@ -637,7 +638,7 @@ type Cache interface {
 
 ### 🎯 Round 5：工程化收尾 + 对象存储 + 分层评估（3~5 周，按需推进）
 
-> **进度（2026-09-01）：** 🔶 T12 已落地。T6 / T3 / T4 / T10 / T11 / T13 → [Round 6](./round-6/round-6-execution-plan.md)。本轮剩余 T14、T16。明细见 [round-5-execution-plan.md](./round-5/round-5-execution-plan.md)。
+> **进度（2026-09-01）：** 🔶 T12 已落地。T6 / T3 / T4 / T10 / T11 / T13 → [Round 6](./round-6/round-6-execution-plan.md)。本轮剩余 T14。明细见 [round-5-execution-plan.md](./round-5/round-5-execution-plan.md)。T16 实施文档见 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/)。
 
 - [x] **T1/T2** 缓存报告 + ORM/分层评估（**朝 kratos 靠拢**；model 可生成；只评估）
 - [x] **T5** MCP P1（`create_book` / `update_book` 最小集）
@@ -645,7 +646,7 @@ type Cache interface {
 - [x] **T8/T9** `*Result`→dto + Repository（未建 service；阅读页 T12-c 已切 Repo 缓存）
 - [ ] **T14** 对象存储上传 + `uploads/` 旧数据迁移
 - [x] **T15** `scripts/` 全迁 `deployments/scripts/` + 根 Makefile/justfile
-- [ ] **T16** 联邦登录（实施文档 [2.4.0-federated-auth](./2.4.0-federated-auth/)）
+- [ ] **T16** 联邦登录 — 实施文档已迁至 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/)，不列入 Round 5 剩余
 - [x] **T12** 缓存实施 — ✅ **T12-a/b/c/d 已落地**
 - [x] **明确移交 Round 6：** T3/T4 搜索、T6 Vite、T10 Controller、T11 安全头、T13 bootstrap
 - [x] **明确不做本轮：** 完整 ORM/kratos 替换实施、Bootstrap5/Vue SPA、MCP `delete_book`、OTel、FULLTEXT 旧路线编码
@@ -745,11 +746,11 @@ type Cache interface {
 
 
 
-### Round 3（MCP + 搜索）— ✅ MVP；T1 📦→R5
+### Round 3（MCP + 搜索）— ✅ MVP；T1 📦→R6 T3
 
 详见 [round-3-execution-plan.md §十四](./round-1-4/round-3-execution-plan.md#十四追踪表)。
 
-- [ ] 搜索 FULLTEXT/FTS5 + 标题加权 — **→ Round 5 T3（且 R5 ⏸ 暂不实施，等重定义）**
+- [ ] 搜索 FULLTEXT/FTS5 + 标题加权 — **→ [Round 6 T3](./round-6/search-redesign.md)（⏸ 等重定义）**
 - [x] MCP stdio · 4 读 + 6 写工具
 - [x] `MemberApiToken` + 后台管理页
 - [x] MCP Streamable HTTP + Bearer + 限流
@@ -777,7 +778,7 @@ type Cache interface {
 
 
 
-### Round 5 — 🔶 T12 已落地，T14/T16 待做
+### Round 5 — 🔶 T12 已落地，剩余 T14
 
 详见 [round-5-execution-plan.md §十四](./round-5/round-5-execution-plan.md#十四追踪表) / [§一附](./round-5/round-5-execution-plan.md#一附2026-08-03-决策修订)。
 
@@ -787,7 +788,7 @@ type Cache interface {
 - [x] T8 `*Result`→dto · T9 Repo（未建 service）
 - [ ] **T14** 对象存储 + 旧数据迁移
 - [x] **T15** scripts → `deployments/scripts/`
-- [ ] T16 联邦登录
+- [ ] T16 联邦登录 — 实施文档见 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/)
 - [x] T12 缓存实施 — ✅ **T12-a/b/c/d 已落地**
 - [x] T3/T4/T6/T10/T11/T13 — **📦 → [Round 6](./round-6/round-6-execution-plan.md)**
 
@@ -832,8 +833,8 @@ type Cache interface {
 | **2026-08-03** | **Round 5：`scripts/` 迁 `deployments/`？** | **方案 A 全迁** + 根 Makefile/justfile（T15）；2026-08-18 已落地 | 部署资产已在 deployments；构建/测试脚本落点统一 |
 | **2026-08-03** | **Round 5：ORM 评估朝向？** | **朝 go-kratos 分层靠拢**；期望 model **可自动生成**；模型与业务逻辑拆分 | 本轮只出评估报告不实施；见 R5 T2 |
 | **2026-08-18** | **Round 5 T2：本轮 ORM/分层结论？** | **A：维持 beego/orm + 扩 Repo**；Round 6+ **既定** ① 数据层（生成 model + `data`）→ ② 业务层（`biz`）；③ 全量 kratos HTTP 默认不做。ent vs gorm gen 开工前 spike，默认倾向 gorm gen | 见 [round-5-orm-migration-evaluation.md](./round-5/round-5-orm-migration-evaluation.md) |
-| **2026-09-01** | **T6 与冻结项是否仍留 Round 5？** | **否**：T6 Vite、T3/T4 搜索、T10 Controller、T11 安全头、T13 bootstrap **划入 Round 6** | 本轮只收口已落地项并继续 T14/T16；见 [round-6-execution-plan.md](./round-6/round-6-execution-plan.md) |
-| **2026-09-01** | **T16 联邦登录怎么做？** | **彻底重构**：`md_member_identities` 一人一号；`/login/federated/{provider}`；删除 tmp_reader、旧钉钉路由与 `internal/thirdparty/dingtalk`（F1 内聚）；钉钉+企微网页授权；OIDC 只留接口 | 现网无外部登录可依赖；06 能同批做的只有钉钉客户端内聚；见 [2.4.0-federated-auth](./2.4.0-federated-auth/) |
+| **2026-09-01** | **T6 与冻结项是否仍留 Round 5？** | **否**：T6 Vite、T3/T4 搜索、T10 Controller、T11 安全头、T13 bootstrap **划入 Round 6** | 本轮只收口已落地项并继续 T14；T16 实施文档其后迁至 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/)；见 [round-6-execution-plan.md](./round-6/round-6-execution-plan.md) |
+| **2026-09-01** | **T16 联邦登录怎么做？** | **彻底重构**：`md_member_identities` 一人一号；`/login/federated/{provider}`；删除 tmp_reader、旧钉钉路由与 `internal/thirdparty/dingtalk`（F1 内聚）；钉钉+企微网页授权；OIDC 只留接口 | 现网无外部登录可依赖；06 能同批做的只有钉钉客户端内聚；见 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/) |
 | **2026-08-18** | **model 文件 PascalCase → snake_case？** | **与 T8 合并 `git mv`**，不单开本批 PR | 避免 Result 迁 dto 前搬两次 |
 | **2026-07-31** | **MCP MVP 之后还要不要扩工具面？**                                             | **先补体验，不大扩工具**                                                            | Cursor 实测：10 工具读写闭环已够用；痛点是长文写入、stdio stdout 污染、`append` 缺锁/`auto_release`。详见 round-3 §十七 P0/P1/P2                                                                                                                                                                             |
 | **2026-07-31** | **是否增加 MCP** `create_book` **/** `update_book`**？**                 | Round 3：**不做**。**2026-08-18 Round 5 T5：做最小集** | 当时 MVP 只改文档。R5 出现 AI/CI 建空项目需求；`create_book`/`update_book` 元数据最小集；仍不做 `delete_book`、封面。见 [round-5-t5-mcp-p1.md](./round-5/round-5-t5-mcp-p1.md) |

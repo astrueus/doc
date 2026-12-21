@@ -64,7 +64,7 @@ internal/controller/
 
 1. **`package document`**（子包），不是把文件平铺回父目录。  
 2. 路由仍由应用层显式注册；**URL / 方法名行为不变**（纯搬迁）。  
-3. 与 [T2 / T9](./round-5-orm-migration-evaluation.md) 对齐：Controller 只做编解码与鉴权入口，业务逐步进 `service`/`biz`，避免「拆文件却继续堆逻辑」。  
+3. 与 [T2 / T9](../round-5/round-5-orm-migration-evaluation.md) 对齐：Controller 只做编解码与鉴权入口，业务逐步进 `service`/`biz`，避免「拆文件却继续堆逻辑」。  
 4. 可选更进一步：按 **独立 Controller 类型**（`ReadController` / `EditController`）分结构体，而不是一个上帝类型 + 多文件——若 Beego 路由允许，解冻评审时再定。
 
 ### 3.3 与其它任务顺序
@@ -98,5 +98,5 @@ internal/controller/
 ## 六、参考
 
 - [`internal/controller/DocumentController.go`](../../internal/controller/DocumentController.go)  
-- [round-5-t9-repo-service.md](./round-5-t9-repo-service.md)  
-- [round-5-orm-migration-evaluation.md §6.2](./round-5-orm-migration-evaluation.md#62-round-6-分阶段规划既定路径非可选项)  
+- [round-5-t9-repo-service.md](../round-5/round-5-t9-repo-service.md)  
+- [round-5-orm-migration-evaluation.md §6.2](../round-5/round-5-orm-migration-evaluation.md#62-round-6-分阶段规划既定路径非可选项)  

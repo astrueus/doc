@@ -11,7 +11,7 @@
 
 | 维度    | 当前 `doc` 状态                                                                |
 | ----- | -------------------------------------------------------------------------- |
-| 搜索    | SQL `LIKE`（FULLTEXT/FTS5 ⏸ 见 Round 6 T3），见 `internal/model/DocumentSearchResult.go` |
+| 搜索    | SQL `LIKE`（FULLTEXT/FTS5 ⏸ 见 Round 6 T3），见 `internal/repository/document_search.go` / `internal/dto/document_search.go` |
 | 编辑器   | editor.md + wangEditor + **已接** KaTeX / Mermaid；**无** Cherry / Draw.io     |
 | 系统角色  | 3 种（超管/管理员/普通），见 `internal/config` / 枚举                                     |
 | 数据库   | MySQL + SQLite，**无** PostgreSQL                                            |
@@ -43,7 +43,7 @@
 | 2.3 | 阅读页 URL / 编辑跳转 | 🟡 | 已有 `pushState`；编辑入口 `?doc_id` 等未按上游最小方案补齐 |
 | 2.4 | 评论头像 | ❌ | 评论结果侧未系统渲染 `Member.Avatar` |
 | 3.1 | 只读 / 禁普通用户建项目 | ❌ | 无 `member_general_can_create_book` 一类开关 |
-| 3.2 | OAuth2（钉钉/企微） | 🟡 | **仅钉钉（旧 tmp_reader）**；联邦重构 → Round 5 **T16** / [2.4.0-federated-auth](./2.4.0-federated-auth/) |
+| 3.2 | OAuth2（钉钉/企微） | 🟡 | **仅钉钉（旧 tmp_reader）**；联邦重构 → **T16** / [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/) |
 | 3.3 | LDAPS | ❌ | LDAP 仍 `Dial`；无 `ldap_tls` / `useTLS` |
 | 4.1 | i18n `enabled_langs` | ❌ | 语言列表仍偏写死（如 en-us / zh-cn），无可配置启用列表 |
 | 4.2 | MCP Server | ✅ | `internal/mcp/`：官方 SDK，读写工具 + stdio/HTTP；P1/Book 写见 Round 5 T5 |
@@ -201,7 +201,7 @@
 | 项    | 内容                                           |
 | ---- | -------------------------------------------- |
 | 依赖   | `github.com/yanyiwu/gojieba`                 |
-| 当前项目 | 仅有 `models/DocumentSearchResult.go` 的 SQL 搜索 |
+| 当前项目 | 仅有 `internal/repository/document_search.go` 的 SQL 搜索 |
 | 工作量  | 大（3~5 天，含迁移与测试）                              |
 | 数据库  | 需新表（如 `md_content_reverse_index`，以实际上游为准）    |
 
@@ -224,8 +224,8 @@
 
 **本地最小升级方案**
 
-- **核心思路**：暂不引入 `gojieba` 与新表，在现有 `models/DocumentSearchResult.go` 的 SQL `LIKE` 基础上做三件事：① 标题命中加权（`ORDER BY (title LIKE ? )*10 + (content LIKE ?) DESC`）；② MySQL 给 `md_documents(document_name, release)` 加 `FULLTEXT` 索引并新增 `MATCH ... AGAINST` 查询分支；③ SQLite 走 FTS5 虚拟表（可选，迁移时通过 `commands/migrate` 建立）。
-- **改动文件**：`models/DocumentSearchResult.go`（SQL 重写 + 引擎分支）、`commands/migrate/`（FULLTEXT/FTS5 DDL）、`conf/app.conf.example`（开关 `search_engine = like|fulltext`）、`controllers/SearchController.go`（仅按开关切换查询方法）。
+- **核心思路**：暂不引入 `gojieba` 与新表，在现有 `internal/repository/document_search.go` 的 SQL `LIKE` 基础上做三件事：① 标题命中加权（`ORDER BY (title LIKE ? )*10 + (content LIKE ?) DESC`）；② MySQL 给 `md_documents(document_name, release)` 加 `FULLTEXT` 索引并新增 `MATCH ... AGAINST` 查询分支；③ SQLite 走 FTS5 虚拟表（可选，迁移时通过 `internal/migrate` 建立）。
+- **改动文件**：`internal/repository/document_search.go`（SQL 重写 + 引擎分支）、`internal/migrate/`（FULLTEXT/FTS5 DDL）、`conf/app.conf.example`（开关 `search_engine = like|fulltext`）、`internal/controller/SearchController.go`（仅按开关切换查询方法）。
 - **放弃的上游能力**：jieba 中文分词、`ContentReverseIndex` 表、TF-IDF 打分、`PerformSearchV2Raw`、`IndexV2`、`SearchV2` 路由。
 - **适用场景**：文档总量 < 5 万；中文短句子串搜索可接受；不需要"AI/MCP 检索"。
 - **工作量**：1~2 天。
@@ -557,7 +557,7 @@ Day 1 下午    : 回归（编辑/阅读/Blog/PDF）
 **本地升级方案（已修订 · Round 5 T16）**
 
 - **原最小方案**（并行加企微、不重写公共 OAuth）**已废弃为默认路径**。  
-- **现行：** 见 [2.4.0-federated-auth](./2.4.0-federated-auth/) —— 联邦 Provider + 身份表；钉钉/企微；不兼容 tmp_reader。  
+- **现行：** 见 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/) —— 联邦 Provider + 身份表；钉钉/企微；不兼容 tmp_reader。  
 - **工作量：** 约 5~8 天。  
 - **验证：** 见该目录 `05-验收.md`。
 
@@ -657,7 +657,7 @@ Day 1 下午    : 回归（编辑/阅读/Blog/PDF）
 **本地最小升级方案**
 
 - **核心思路**：暂不引入 PG 驱动；仅做"为未来铺路"——把 `models/` 中所有 `LIMIT ?, ?` 全局改为 `LIMIT ? OFFSET ?`（MySQL/SQLite/PG 都兼容），消除将来切 PG 时最大的语法阻塞。
-- **改动文件**：`models/DocumentSearchResult.go`、其它 `LIMIT ?, ?` 出现的模型文件（可全局检索 `LIMIT \?\s*,\s*\?`）。
+- **改动文件**：`internal/repository/document_search.go`、其它 `LIMIT ?, ?` 出现的查询文件（可全局检索 `LIMIT \?\s*,\s*\?`）。
 - **放弃的上游能力**：`go-sql-driver/pq` 引入、Adapter 抽象层、PG 专属 SQL（如 `RETURNING`）的优化。
 - **工作量**：0.5 天。
 - **验证**：MySQL/SQLite 跑现有分页用例全部通过；`EXPLAIN` 看执行计划未变化。
@@ -790,7 +790,7 @@ Day 1 下午    : 回归（编辑/阅读/Blog/PDF）
 | 2.3 | URL 与编辑跳转               | 利用现有 `pushState`，编辑按钮带 `?doc_id`                                                              | 0.5 天     | 路由层 `editor/` 重排         |
 | 2.4 | 评论头像                    | 模板直渲染 `Member.Avatar`，CSS 圆形                                                                  | 1~2 小时    | 用户主页跳转                   |
 | 3.1 | 只读账号                    | 用 `app.conf` 开关禁普通用户建项目，复用观察者角色                                                               | 0.5 天     | `MemberReadOnlyRole` 全链路 |
-| 3.2 | OAuth2                  | Round 5 **T16 联邦登录**（身份表 + 钉钉 + 企微）                                                         | 5~8 天     | 见 [2.4.0-federated-auth](./2.4.0-federated-auth/) |
+| 3.2 | OAuth2                  | **T16 联邦登录**（身份表 + 钉钉 + 企微）                                                         | 5~8 天     | 见 [2.4.x/p01-federated-auth](./2.4.x/p01-federated-auth/) |
 | 3.3 | LDAPS                   | `utils/ldap.go` 加 `useTLS` 参数                                                                 | 2 小时      | mTLS、证书指纹                |
 | 4.1 | i18n                    | `app.conf` 加 `enabled_langs`，模板循环                                                             | 0.5 天     | 后台 UI、俄语翻译               |
 | 4.2 | MCP                     | **官方 `modelcontextprotocol/go-sdk`**，10 个工具（4 读 + 6 写），stdio + HTTP Bearer；详见 [refactor-roadmap.md §2.1](./refactor-roadmap.md#21-目标一mcp-serverai-接入) | 4~6 天    | 依赖倒排排序（Round 3 内一并做）    |

@@ -244,13 +244,13 @@ web/views/member/
 
 > **状态（2026-09-01）：📦 已移交 [Round 6 T3](../round-6/search-redesign.md)**（曾入 Round 5）。  
 > 下文为历史底稿（原 2026-07-30 ⏸ 暂缓）。曾尝试按本节落地后已还原，不纳入 Round 3 合入范围。待评估点包括：索引列 `markdown` vs 现网 `release`、迁移形态、锁表风险、是否与 MCP 解耦等。  
-> **过渡：** `search_document` 现基于 `DocumentSearchResult` / `LIKE`；方案底稿勿删，由 Round 5 执行。
+> **过渡：** `search_document` 现基于 `DocumentSearchResult` / `LIKE`；方案底稿勿删，由 [Round 6 T3](../round-6/search-redesign.md) 执行。
 
 
 
 ### 现状
 
-`internal/model/DocumentSearchResult.go`（原 `models/DocumentSearchResult.go`，10.8KB）用 SQL `LIKE` 匹配 `title` 和 `markdown`，权限走 `book_id IN (...)`。
+搜索查询现位于 `internal/repository/document_search.go`，展示结构在 `internal/dto/document_search.go`（原 `internal/model/DocumentSearchResult.go`）。实现用 SQL `LIKE` 匹配 `title` 和 `markdown`，权限走 `book_id IN (...)`。
 
 ### 方案
 
@@ -795,7 +795,7 @@ func AllowByToken(tokenID int, toolKind string) bool {
 
 | #   | PR                                                           | 内容                                | 大小  |
 | --- | ------------------------------------------------------------ | --------------------------------- | --- |
-| 1   | `feat(round3): search fulltext index + provider abstraction` | T1（📦→R5 T3，本轮不合）                          | 中   |
+| 1   | `feat(round3): search fulltext index + provider abstraction` | T1（📦→R6 T3，本轮不合）                          | 中   |
 | 2   | `feat(round3): MCP stdio server with 10 read/write tools`    | T2+T3+T6（已合入 `5b6ca51`）           | 中大  |
 | 3   | `feat(round3): MemberApiToken table + management page`       | T4（已合入 `4c4f346`）                 | 中   |
 | 4   | `feat(round3): MCP Streamable HTTP with Bearer & rate limit` | T5（已合入 `2fe3f6a`）                  | 中   |
@@ -866,17 +866,17 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 
 | #   | 任务                               | Commit           | 状态    | 备注                                                    |
 | --- | -------------------------------- | ---------------- | ----- | ----------------------------------------------------- |
-| T1  | 搜索 FULLTEXT/FTS5 + Provider      | —                | 📦→R5 T3⏸ | 移交后 **R5 暂不实施**（等重定义）；过渡期 LIKE |
+| T1  | 搜索 FULLTEXT/FTS5 + Provider      | —                | 📦→R6 T3⏸ | 移交后 **暂不实施**（等重定义）；过渡期 LIKE |
 | T2  | MCP stdio · 4 读工具                | `5b6ca51`        | ✅     | 与 T3/T6 同 commit                                      |
 | T3  | MCP stdio · 6 写工具（乐观锁 + confirm） | `5b6ca51`        | ✅     | 与 T2/T6 同 commit                                      |
 | T4  | `MemberApiToken` + 后台管理页         | `4c4f346`        | ✅     | 迁移 `202607301700`；页面 `/member/api-tokens`             |
 | T5  | MCP HTTP + Bearer + 限流           | `2fe3f6a`（以分支为准） | ✅     | `doc mcp --http` + `mcp_enable` 时挂 `/mcp`             |
 | T6  | `internal/dto/mcpdto/`           | `5b6ca51`        | ✅     | 随 T2/T3；jsonschema 标签已按 go-sdk 规范修正                   |
 | T7  | `docs/mcp-integration.md`        | `67b30d5`        | ✅     | Claude Desktop / Cursor / HTTP 接入 + 工具速查              |
-| —   | MCP 体验增强（P0/P1）                  | P0: `c70d4c1`（R4 T13） | ✅ P0 / 📦 P1→R5 T5 | P0 已合入；**P1 已移交** [round-5 T5](../round-5/round-5-execution-plan.md#七t5--mcp-体验-p10.5~1-天) |
+| —   | MCP 体验增强（P0/P1）                  | P0: `c70d4c1`（R4 T13） | ✅ P0 / 📦 P1→R5 T5 | P0 已合入；**P1 已移交** [round-5 T5](../round-5/round-5-execution-plan.md#七t5--mcp-体验-p11~1.5-天) |
 
 
-**合入进度：** T1 📦→R5 → T2✅ → T3✅ → T4✅ → T5✅ → T6✅ → T7✅ → **§十七 P0 ✅（R4 T13）→ P1 📦→R5 T5**
+**合入进度：** T1 📦→R6 T3 → T2✅ → T3✅ → T4✅ → T5✅ → T6✅ → T7✅ → **§十七 P0 ✅（R4 T13）→ P1 📦→R5 T5**
 
 ---
 
@@ -884,12 +884,12 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 
 ## 十五、Round 4 / Round 5 前置与移交
 
-- [ ] MCP 工具生产运行 ≥ 2 周并收集统计 — **时间窗口类**（影响 Round 5 T4 / T12 拍板）
-- [ ] 决定是否上倒排索引 — 📦 **已移交 Round 5 T4**（等数据）
+- [ ] MCP 工具生产运行 ≥ 2 周并收集统计 — **时间窗口类**（影响 Round 6 T4 / Round 5 T12 拍板）
+- [ ] 决定是否上倒排索引 — 📦 **已移交 [Round 6 T4](../round-6/round-6-execution-plan.md)**（等数据）
 - [x] `internal/dto/mcpdto/` 结构稳定
 - [x] §十七 **P0** 已消化（Round 4 T13）
 - [ ] §十七 **P1** — 📦 **已移交 Round 5 T5**（不再挂 Round 4 T13）
-- [ ] 搜索 FULLTEXT — 📦 **已移交 Round 5 T3**
+- [ ] 搜索 FULLTEXT — 📦 **已移交 [Round 6 T3](../round-6/search-redesign.md)**
 
 ---
 
@@ -905,7 +905,8 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 - [MCP Go SDK Quick Start](https://go.sdk.modelcontextprotocol.io/quick_start/)
 - [MCP 规范](https://modelcontextprotocol.io/)
 - [round-4-execution-plan.md T13](./round-4-execution-plan.md#十三附t13--mcp-体验增强可选) — Round 4 已收口 §十七 **P0**
-- [round-5-execution-plan.md](../round-5/round-5-execution-plan.md) — **P1 / FULLTEXT / 倒排等已移交至此**
+- [round-5-execution-plan.md](../round-5/round-5-execution-plan.md) — **P1 已移交至此**
+- [round-6-execution-plan.md](../round-6/round-6-execution-plan.md) — **FULLTEXT / 倒排已移交至此**
 
 ---
 
@@ -915,7 +916,7 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 
 > **背景（2026-07-31）：** 在本地测试环境通过 Cursor 已配置的 `user-doc-remote` MCP，完成读工具冒烟 + 将仓库 `docs/*.md`（16 篇）写入私有项目 `test12`。  
 > **总判：** Round 3 的 10 工具已形成「搜 → 读 → 改 → 发布」闭环，**不必为功能完整再堆大量新工具**；后续以**体验缺口与缺陷**为主。  
-> **落点：** P0 已由 Round 4 T13 收口。**P1 📦 已移交 [Round 5 T5](../round-5/round-5-execution-plan.md#七t5--mcp-体验-p10.5~1-天)**（不再挂 Round 4）。P2 与 Book 级工具默认延后；FULLTEXT 见 Round 5 T3。
+> **落点：** P0 已由 Round 4 T13 收口。**P1 📦 已移交 [Round 5 T5](../round-5/round-5-execution-plan.md#七t5--mcp-体验-p11~1.5-天)**（不再挂 Round 4）。P2 与 Book 级工具默认延后；FULLTEXT 见 [Round 6 T3](../round-6/search-redesign.md)。
 
 
 
@@ -927,7 +928,7 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 | 大文档（约 30–60KB）一次 `update_document_content` 易被客户端/中间层卡住 | 只能「首段 update + 多次 append」；分块时曾出现约 2–5% 内容缺失风险 | 体验 / 约定            |
 | `append_document_content` 无乐观锁、无 `auto_release`        | 连写不安全；分块写完还需再调 `release_document`             | P0 加固              |
 | `doc mcp` stdio 启动时 bootstrap 日志打到 **stdout**          | MCP 握手失败（`invalid trailing data`）             | P0 缺陷              |
-| `search_document` 仅 SQL `LIKE`                         | AI「找相关文档」质量一般                                 | 📦→ **Round 5 T3**（原 T1）  |
+| `search_document` 仅 SQL `LIKE`                         | AI「找相关文档」质量一般                                 | 📦→ **[Round 6 T3](../round-6/search-redesign.md)**（原 T1）  |
 | 缺「按 identify 查找 / upsert」                              | 批量同步要先 `list_document_tree` 再对表               | 📦→ **Round 5 T5**（P1）  |
 | 无批量/事务型写                                               | 多篇文档需大量 tool call                             | P2 延后              |
 | 无 `create_book` / `update_book`                        | 建项目仍走 Web                                     | **明确暂不做**（见 §17.3） |
@@ -953,7 +954,7 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 
 #### P1 — 按需小增强（📦 已移交 Round 5 T5）
 
-> 下列项**不再**由 Round 3/4 排期；执行见 [round-5-execution-plan.md §七](../round-5/round-5-execution-plan.md#七t5--mcp-体验-p10.5~1-天)。
+> 下列项**不再**由 Round 3/4 排期；执行见 [round-5-execution-plan.md §七](../round-5/round-5-execution-plan.md#七t5--mcp-体验-p11~1.5-天)。
 
 
 | #    | 项                                                            | 说明                                                             |
@@ -973,7 +974,7 @@ T1 评估完成后再插回（可与 MCP 并行或作为独立 PR）。
 | P2-1 | `import_documents` / 批量 create | 限流、体积、部分失败语义复杂                           |
 | P2-2 | MCP Resources / Prompts        | 对当前 Doc 工作流收益有限                          |
 | P2-3 | 附件上传、历史 diff、评论                | Web 已有能力，MCP 暂不镜像                        |
-| P2-4 | **T1 FULLTEXT/FTS5**           | 📦 **已移交 Round 5 T3**（方案底稿见 §六）；倒排质量数据见 Round 5 T4 |
+| P2-4 | **T1 FULLTEXT/FTS5**           | 📦 **已移交 [Round 6 T3](../round-6/search-redesign.md)**（方案底稿见 §六）；倒排质量数据见 Round 6 T4 |
 | P2-5 | Book 级 MCP 写工具                 | 见下节决策                                    |
 
 
@@ -1002,10 +1003,10 @@ Round 3 MVP（T2–T7）✅
     │
     ├─► §十七 P0 ✅（Round 4 T13 / `c70d4c1`）
     ├─► §十七 P1 📦 已移交 Round 5 T5
-    ├─► T1 搜索 FULLTEXT 📦 已移交 Round 5 T3
+    ├─► T1 搜索 FULLTEXT 📦 已移交 Round 6 T3
     │
-    └─► Round 4（代码主线 ✅）→ 其余遗留见 Round 5
-            └─► Round 5：T3 搜索 · T4 倒排（闸门）· T5 MCP P1 · …
+    └─► Round 4（代码主线 ✅）→ 其余遗留见 Round 5 / Round 6
+            └─► Round 5：T5 MCP P1 · … ；Round 6：T3 搜索 · T4 倒排（闸门）
 ```
 
 

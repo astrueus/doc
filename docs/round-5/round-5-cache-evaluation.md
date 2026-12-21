@@ -1,6 +1,6 @@
 # Round 5 · T1 · 缓存完全重构评估（高性能 / 可扩展 / 防雪崩）
 
-> 对应 [round-5-execution-plan.md §三 T1](./round-5-execution-plan.md#三t1--缓存方案评估报告0.5~1-天)。  
+> 对应 [round-5-execution-plan.md §三 T1](./round-5-execution-plan.md#三t1--缓存完全重构评估0.5~1-天)。  
 > **决策前提（2026-08-05）：** **不考虑**与现有 `beego/cache` / 旧 key / 旧接口兼容；以**完全重构**为目标，追求：  
 > 极致读性能、高并发、易扩展、开发体验好、**自动重建（soft refresh）**、系统防护击穿 / 穿透 / 雪崩。  
 > 落地切片见 [round-5-t12-cache-impl.md](./round-5-t12-cache-impl.md)。  
