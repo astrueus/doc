@@ -35,7 +35,8 @@ func setupDocumentTestDB(t *testing.T) repository.DocumentRepo {
 		if err := orm.RegisterDataBase(testDBAlias, "sqlite3", dsn); err != nil {
 			panic(err)
 		}
-		orm.RegisterModelWithPrefix("", new(model.Document), new(model.Book), new(model.Member), new(model.Blog), new(model.MemberApiToken))
+		orm.RegisterModelWithPrefix("", new(model.Document), new(model.Book), new(model.Member), new(model.Blog), new(model.MemberApiToken),
+			new(model.Relationship), new(model.TeamRelationship), new(model.TeamMember))
 		if err := orm.RunSyncdb(testDBAlias, false, false); err != nil {
 			panic(err)
 		}
@@ -55,6 +56,11 @@ func setupDocumentTestDB(t *testing.T) repository.DocumentRepo {
 	}
 	if _, err := testOrm.Raw("DELETE FROM member_api_tokens").Exec(); err != nil {
 		t.Fatalf("clear member_api_tokens: %v", err)
+	}
+	for _, table := range []string{"relationship", "team_relationship", "team_member"} {
+		if _, err := testOrm.Raw("DELETE FROM " + table).Exec(); err != nil {
+			t.Fatalf("clear %s: %v", table, err)
+		}
 	}
 	return repository.NewDocumentRepo(testOrm)
 }

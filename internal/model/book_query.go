@@ -1,6 +1,7 @@
 package model
 
 import (
+	"errors"
 	"fmt"
 
 	"git.itopcms.com/astrueus/doc/internal/config"
@@ -59,7 +60,10 @@ where mtr.book_id = ? and mtm.member_id = ? order by mtm.role_id asc limit 1;`, 
 	err = o.Raw(sql, bookId, memberId).QueryRow(&roleId)
 
 	if err != nil {
-		logs.Error("查询用户项目角色出错 -> book_id=", bookId, " member_id=", memberId, err)
+		// ErrNoRows 表示用户与项目无任何角色，调用方依赖非 nil 错误判定无权限。
+		if !errors.Is(err, orm.ErrNoRows) {
+			logs.Error("查询用户项目角色出错 -> book_id=", bookId, " member_id=", memberId, err)
+		}
 		return 0, err
 	}
 	return config.BookRole(roleId), nil
