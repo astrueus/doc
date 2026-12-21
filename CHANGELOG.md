@@ -2,16 +2,25 @@
 
 ## Unreleased / Round 5
 
-其余任务（T14、T16；Vite / 搜索等见 Round 6）见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.3.2**。
+其余任务（T14、T16；Vite / 搜索等见 Round 6）见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)、[round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.0**。
 
-### Breaking
+## 2.4.0 — 2026-12-21
 
-- 文档 / 博客 / MCP Token 缓存改为 Aside（键前缀 `doc:v1:`）。旧 `Document.Id.*` / `blog-id-*` / `mcp:tok:` 不再命中。`cache=true` 时走 `cache_mode`（默认 `local`，不强制 Redis）。`cache_provider` 不再初始化 beego 业务缓存。
+> **Breaking（缓存）**：文档 / 博客 / MCP Token 缓存改为 Aside（键前缀 `doc:v1:`）。旧 `Document.Id.*` / `blog-id-*` / `mcp:tok:` 不再命中，升级后首批请求回源数据库，随后自动预热。`cache=true` 时走 `cache_mode`（默认 `local`，不强制 Redis）；`cache_provider` 不再初始化 beego 业务缓存。升级前对照 `conf/app.conf.example` 补 `cache_mode` 等 Aside 配置；无需清 session、无需改 `DOC_*` 既有变量。
+
+### Added
+
+- T12-a / T12-b：Aside 缓存内核（Ristretto L1 + Redis L2，`local` / `redis` / `chain` 三种拓扑）、Tag 失效与跨实例 PubSub L1 失效
 
 ### Changed
 
 - CI 测试闸改到 `.github/workflows/test.yml`（GitHub Actions）；删除 `.gitea/`（私人 Gitea 仓跑不了 Actions）
+- T12-c：Document / Blog 读路径接入 Aside，去掉 model 内旧缓存路径
 - T12-d：MCP Token 走 `GetOrLoad`；启动不再初始化 beego 业务缓存（`cache_provider` 可忽略）
+
+### Fixed
+
+- 博客缓存未命中不再以 Error 级别输出「读取缓存失败 -> cache does not exist」（随旧缓存路径一并移除）
 
 ## 2.3.2 — 2026-08-28
 
