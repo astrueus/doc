@@ -24,6 +24,7 @@ func TestMCPDTOInputSchemas(t *testing.T) {
 		{"UpdateDocumentMetaIn", func() (*jsonschema.Schema, error) { return jsonschema.For[mcpdto.UpdateDocumentMetaIn](nil) }},
 		{"ReleaseDocumentIn", func() (*jsonschema.Schema, error) { return jsonschema.For[mcpdto.ReleaseDocumentIn](nil) }},
 		{"DeleteDocumentIn", func() (*jsonschema.Schema, error) { return jsonschema.For[mcpdto.DeleteDocumentIn](nil) }},
+		{"UploadAssetIn", func() (*jsonschema.Schema, error) { return jsonschema.For[mcpdto.UploadAssetIn](nil) }},
 	}
 	for _, c := range checks {
 		t.Run(c.name, func(t *testing.T) {

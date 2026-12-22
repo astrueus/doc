@@ -15,6 +15,7 @@ import (
 type AttachmentRepo interface {
 	FindResult(ctx context.Context, id int) (*dto.AttachmentResult, error)
 	FindToPager(ctx context.Context, pageIndex, pageSize int) ([]*dto.AttachmentResult, int, error)
+	Insert(ctx context.Context, a *model.Attachment) error
 }
 
 type attachmentRepo struct {
@@ -31,6 +32,15 @@ func (r *attachmentRepo) ormer(ctx context.Context) orm.Ormer {
 		return r.defaultOrm
 	}
 	return OrmFromContext(ctx)
+}
+
+// Insert 登记一条附件记录，成功后回填 AttachmentId。
+func (r *attachmentRepo) Insert(ctx context.Context, a *model.Attachment) error {
+	if a == nil {
+		return model.ErrInvalidParameter
+	}
+	_, err := r.ormer(ctx).Insert(a)
+	return err
 }
 
 func copyAttachmentFields(dst *dto.AttachmentResult, src *model.Attachment) {

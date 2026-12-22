@@ -59,13 +59,18 @@ func newServer() *sdkmcp.Server {
 
 	sdkmcp.AddTool(srv, &sdkmcp.Tool{
 		Name:        "create_book",
-		Description: "Create an empty book; caller becomes founder. Cover/members stay on Web.",
+		Description: "Create an empty book; caller becomes founder. Set cover via upload_asset; members stay on Web.",
 	}, handleCreateBook)
 
 	sdkmcp.AddTool(srv, &sdkmcp.Tool{
 		Name:        "update_book",
 		Description: "Update book title/description/private. Founder/admin for meta; founder-only for private.",
 	}, handleUpdateBook)
+
+	sdkmcp.AddTool(srv, &sdkmcp.Tool{
+		Name:        "upload_asset",
+		Description: "Save a document image (purpose=document) or book cover (purpose=cover) from a public URL or base64 (png/jpeg/gif, max 2MB). Returns a site URL; does not edit Markdown, write the returned url into the document yourself. Document images need BookEditor or higher; cover needs BookAdmin or founder. Covers are rendered to 350x460: fit=contain (default) keeps the whole image with padding, fit=cover center-crops to fill.",
+	}, handleUploadAsset)
 
 	return srv
 }

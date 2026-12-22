@@ -5,5 +5,7 @@
 | 序号 | 目录 | 需求 | 说明 |
 |------|------|------|------|
 | p01 | [p01-federated-auth](./p01-federated-auth/) | T16 联邦登录 | 文档已出，未改业务代码 |
+| p02 | [p02-mcp-upload-asset](./p02-mcp-upload-asset/) | MCP 上传配图 | 代码已落实，验收全部通过，待提交 |
+| p03 | [p03-logging](./p03-logging/) | 日志规范与优化 | 文档已出，未改业务代码 |
 
 T14 对象存储尚未写实施文档，仍见 [round-5-t14-object-storage.md](../round-5/round-5-t14-object-storage.md)。

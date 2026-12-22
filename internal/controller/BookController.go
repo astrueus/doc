@@ -388,9 +388,13 @@ func (c *BookController) UploadCover() {
 	if err := book.Update(); err != nil {
 		c.JsonResult(6001, "保存图片失败")
 	}
-	//如果原封面不是默认封面则删除
+	//如果原封面不是默认封面、且没有其它项目引用（Book.Copy 的副本会共用封面），则删除
 	if oldCover != config.GetDefaultCover() {
-		os.Remove("." + oldCover)
+		if n, err := bookRepo().CountOtherByCover(c.requestContext(), oldCover, book.BookId); err != nil {
+			logs.Warning("查询封面引用失败，保留旧文件 book_id=%d cover=%s: %v", book.BookId, oldCover, err)
+		} else if n == 0 {
+			os.Remove("." + oldCover)
+		}
 	}
 	logs.Info("用户[", c.Member.Account, "]上传了项目封面 ->", book.BookName, book.BookId, book.Cover)
 
