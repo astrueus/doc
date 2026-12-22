@@ -2,6 +2,18 @@
 
 ## Unreleased / Round 5
 
+### Added
+
+- MCP 新增 `upload_asset`：把正文演示图或项目封面保存到本站，返回本站地址（公网 `url` 或 `content_base64` 二选一；png / jpeg / gif，上限 2MB）。正文图至少 Editor，封面需创始人或项目管理员。封面可用 `fit` 选择完整保留并留白（缺省 `contain`）或居中裁剪铺满（`cover`）。设计与验收见 [2.4.x/p02-mcp-upload-asset](docs/2.4.x/p02-mcp-upload-asset/)
+
+### Changed
+
+- HTTP MCP 请求体上限由 1MB 放宽到 4MB，超限返回 HTTP 413（原先超出 1MB 的请求会被截断后解析失败）
+
+### Fixed
+
+- 换项目封面（Web 与 MCP）删除旧文件前，先检查是否仍有其它项目引用同一封面；复制项目会共用封面路径，此前原项目换封面会让副本封面失效
+
 其余任务：T14 见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)；T16 联邦登录见 [2.4.x/p01-federated-auth](docs/2.4.x/p01-federated-auth/)；Vite / 搜索等见 [round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.1**。
 
 ## 2.4.1 — 2026-12-21
