@@ -2,6 +2,14 @@
 
 ## Unreleased / Round 5
 
+其余任务：T14 见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)；T16 联邦登录见 [2.4.x/p01-federated-auth](docs/2.4.x/p01-federated-auth/)；日志规范见 [2.4.x/p03-logging](docs/2.4.x/p03-logging/)（仅规划）；Vite / 搜索等见 [round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.2**。
+
+## 2.4.2 — 2026-12-22
+
+无 Breaking。应用行为与 2.4.1 兼容，配置无需改动，无数据库迁移，直接替换发布包即可。
+
+> HTTP MCP 前面若有反向代理，注意代理自身的请求体上限（如 nginx `client_max_body_size` 默认 1MB），需放宽到 4MB 以上，否则 `upload_asset` 传 Base64 图片会被代理拒绝。
+
 ### Added
 
 - MCP 新增 `upload_asset`：把正文演示图或项目封面保存到本站，返回本站地址（公网 `url` 或 `content_base64` 二选一；png / jpeg / gif，上限 2MB）。正文图至少 Editor，封面需创始人或项目管理员。封面可用 `fit` 选择完整保留并留白（缺省 `contain`）或居中裁剪铺满（`cover`）。设计与验收见 [2.4.x/p02-mcp-upload-asset](docs/2.4.x/p02-mcp-upload-asset/)
@@ -13,8 +21,6 @@
 ### Fixed
 
 - 换项目封面（Web 与 MCP）删除旧文件前，先检查是否仍有其它项目引用同一封面；复制项目会共用封面路径，此前原项目换封面会让副本封面失效
-
-其余任务：T14 见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)；T16 联邦登录见 [2.4.x/p01-federated-auth](docs/2.4.x/p01-federated-auth/)；Vite / 搜索等见 [round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.1**。
 
 ## 2.4.1 — 2026-12-21
 
