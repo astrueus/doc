@@ -15,6 +15,7 @@ type BookRepo interface {
 	FindByIdentify(ctx context.Context, identify string) (*model.Book, error)
 	Create(ctx context.Context, book *model.Book, lang string) error
 	Update(ctx context.Context, book *model.Book, cols ...string) error
+	CountOtherByCover(ctx context.Context, cover string, excludeBookID int) (int64, error)
 	IdentifiesByIDs(ctx context.Context, ids []int) (map[int]string, error)
 	FindForRoleId(ctx context.Context, bookID, memberID int) (config.BookRole, error)
 	ListAllIDs(ctx context.Context) ([]int, error)
@@ -81,6 +82,19 @@ func (r *bookRepo) Create(ctx context.Context, book *model.Book, lang string) er
 func (r *bookRepo) Update(ctx context.Context, book *model.Book, cols ...string) error {
 	_ = ctx
 	return book.Update(cols...)
+}
+
+// CountOtherByCover 统计除 excludeBookID 外封面等于 cover 的项目数。
+// 换封面删除旧文件前调用：Book.Copy 会复制封面路径，副本可能共用同一文件。
+func (r *bookRepo) CountOtherByCover(ctx context.Context, cover string, excludeBookID int) (int64, error) {
+	if cover == "" {
+		return 0, model.ErrInvalidParameter
+	}
+	tbl := model.NewBook()
+	return r.ormer(ctx).QueryTable(tbl.TableNameWithPrefix()).
+		Filter("cover", cover).
+		Exclude("book_id", excludeBookID).
+		Count()
 }
 
 func (r *bookRepo) IdentifiesByIDs(ctx context.Context, ids []int) (map[int]string, error) {

@@ -103,7 +103,7 @@
 }
 ```
 
-保存后在 MCP 面板启用 `doc`，确认 tools 列表有文档读写 + `create_book` / `update_book`（约 12 个工具）。
+保存后在 MCP 面板启用 `doc`，确认 tools 列表有文档读写 + `create_book` / `update_book` / `upload_asset`（约 13 个工具）。
 
 ---
 
@@ -179,6 +179,7 @@ curl -s https://docs.example.com/mcp \
 - **写文档**：需至少 Editor（含管理员 / 创始人）；系统管理员可写全部。
 - **建项目**（`create_book`）：已登录且账号未禁用（与 Web 创建项目一致）。
 - **改项目元数据**（`update_book`）：标题/简介需创始人或项目管理员；改公开/私有仅创始人（系统管理员除外）。
+- **上传图片**（`upload_asset`）：正文图需至少 Editor；封面需创始人或项目管理员（与 Web 上传封面一致）；系统管理员不受限。
 
 业务错误常以工具结果 `IsError` + JSON 文本返回，形如：`{"code":6100,"message":"..."}`。
 
@@ -342,7 +343,7 @@ curl -s https://docs.example.com/mcp \
 
 #### `create_book`
 
-建空项目；创建者成为创始人。与 Web 一样会插入一篇空白首页文档。封面、成员仍走 Web。
+建空项目；创建者成为创始人。与 Web 一样会插入一篇空白首页文档。封面用 `upload_asset`（`purpose=cover`）设置；成员仍走 Web。
 
 ```json
 // In
@@ -365,7 +366,39 @@ curl -s https://docs.example.com/mcp \
 { "book_id": 3, "private": true }
 ```
 
-本轮不改 `identify`、封面、成员。无 `delete_book`。
+不改 `identify`、成员；封面走 `upload_asset`。无 `delete_book`。
+
+#### `upload_asset`
+
+把正文演示图或项目封面保存到本站，返回本站地址。**不修改正文**：拿到返回的 `url` 后，再用 `update_document_content` / `append_document_content` 写入 `![alt](url)`。
+
+```json
+// 正文图：公网地址，服务端下载后保存
+{ "book_identify": "install-guide", "purpose": "document", "url": "https://example.com/arch.png", "document_id": 99, "alt": "架构图" }
+
+// 正文图：Base64（可带 data:image/png;base64, 前缀），filename 必填
+{ "book_id": 3, "purpose": "document", "content_base64": "iVBORw0KGgo...", "filename": "arch.png" }
+
+// 封面：处理成 350×460 后保存，并更新项目封面；fit 缺省 contain（完整保留并留白）
+{ "book_id": 3, "purpose": "cover", "url": "https://example.com/cover.jpg" }
+
+// 封面：居中裁剪铺满，不留白
+{ "book_id": 3, "purpose": "cover", "url": "https://example.com/cover.jpg", "fit": "cover" }
+
+// Out（正文图）
+{ "purpose": "document", "url": "/uploads/install-guide/images/m_xxx_r.png", "attachment_id": 120, "book_id": 3, "book_identify": "install-guide", "document_id": 99, "alt": "架构图", "source_url": "https://example.com/arch.png" }
+
+// Out（封面）
+{ "purpose": "cover", "url": "/uploads/202612/cover_xxx_small.jpg", "cover": "/uploads/202612/cover_xxx_small.jpg", "book_id": 3, "book_identify": "install-guide", "alt": "cover.jpg", "fit": "contain" }
+```
+
+- `url` 与 `content_base64` 二选一；都传或都不传 → `6002`。
+- 只接受 png / jpeg / gif，按文件头识别，不看后缀；图片上限 **2MB**。HTTP MCP 整包上限 4MB，超出返回 HTTP 413。
+- `url` 只允许公网 `http` / `https`：拒绝回环、内网、链路本地（含 `169.254.169.254`）等地址；超时 15 秒，最多 3 次跳转，每跳重新校验。
+- 写进 Markdown 的必须是返回的 `url`；`source_url` 只用于排查，**不要**写进文档，原址失效后会裂图。
+- `document_id` 仅 `purpose=document` 可传，须属于该项目；只用于附件登记。
+- `fit` 仅 `purpose=cover` 可传：`contain`（缺省）等比缩放、居中、不裁内容，空出部分 PNG 留透明，JPEG / GIF 用原图边缘平均色填充；`cover` 按 350:460 居中裁剪后铺满。其它值 → `6002`。
+- 计入 write 限流。
 
 ### 5.3 常见错误码
 

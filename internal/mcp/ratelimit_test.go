@@ -13,6 +13,7 @@ func TestClassifyToolKindFromBody(t *testing.T) {
 		{`{"method":"tools/call","params":{"name":"create_document"}}`, "write"},
 		{`{"method":"tools/call","params":{"name":"create_book"}}`, "write"},
 		{`{"method":"tools/call","params":{"name":"update_book"}}`, "write"},
+		{`{"method":"tools/call","params":{"name":"upload_asset"}}`, "write"},
 		{`{"method":"tools/call","params":{"name":"delete_document"}}`, "delete"},
 	}
 	for _, c := range cases {

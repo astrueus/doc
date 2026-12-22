@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -12,6 +13,9 @@ import (
 	"github.com/beego/beego/v2/core/logs"
 	sdkmcp "github.com/modelcontextprotocol/go-sdk/mcp"
 )
+
+// mcpHTTPBodyMax 为 HTTP MCP 单次请求体上限，需容纳 2MB 图片的 Base64 及 JSON 包装。
+const mcpHTTPBodyMax = 4 << 20
 
 var (
 	httpServerOnce sync.Once
@@ -50,7 +54,15 @@ func NewHTTPHandler() http.Handler {
 			return
 		}
 
-		body, _ := peekRequestBody(r, 1<<20)
+		body, err := peekRequestBody(r, mcpHTTPBodyMax)
+		if err != nil {
+			if errors.Is(err, errBodyTooLarge) {
+				http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+			} else {
+				http.Error(w, "bad request", http.StatusBadRequest)
+			}
+			return
+		}
 		kind := classifyToolKindFromBody(body)
 		if !AllowByToken(id.TokenID, kind) {
 			http.Error(w, "rate limited", http.StatusTooManyRequests)

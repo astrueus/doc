@@ -17,7 +17,10 @@ import (
 	"git.itopcms.com/astrueus/doc/internal/repository"
 )
 
-var errUnauthorized = errors.New("unauthorized")
+var (
+	errUnauthorized = errors.New("unauthorized")
+	errBodyTooLarge = errors.New("request body too large")
+)
 
 type authIdentity struct {
 	Member    *model.Member
@@ -122,19 +125,30 @@ func classifyToolKindFromBody(body []byte) string {
 	case "delete_document":
 		return "delete"
 	case "create_document", "update_document_content", "append_document_content",
-		"update_document_meta", "release_document", "create_book", "update_book":
+		"update_document_meta", "release_document", "create_book", "update_book",
+		"upload_asset":
 		return "write"
 	default:
 		return "read"
 	}
 }
 
+// peekRequestBody 完整读入请求体并回放给后续 handler；超过 max 返回 errBodyTooLarge，
+// 不把截断的副本交给 SDK。
 func peekRequestBody(r *http.Request, max int64) ([]byte, error) {
 	if r.Body == nil {
 		return nil, nil
 	}
-	data, err := io.ReadAll(io.LimitReader(r.Body, max))
+	data, err := io.ReadAll(io.LimitReader(r.Body, max+1))
 	_ = r.Body.Close()
+	if err != nil {
+		r.Body = io.NopCloser(bytes.NewReader(data))
+		return data, err
+	}
+	if int64(len(data)) > max {
+		r.Body = io.NopCloser(bytes.NewReader(nil))
+		return nil, errBodyTooLarge
+	}
 	r.Body = io.NopCloser(bytes.NewReader(data))
-	return data, err
+	return data, nil
 }
