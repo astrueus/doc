@@ -8,7 +8,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"log"
 	"net/mail"
 	"net/smtp"
 	"os"
@@ -226,67 +225,46 @@ func (c *SMTPClient) SendTLS(m Mail, message bytes.Buffer) error {
 	// from the very beginning (no starttls)
 	conn, err := tls.Dial("tcp", c.host+":"+c.port, tlsconfig)
 	if err != nil {
-		log.Println(err, c.host)
+		logs.Error("SMTP TLS 连接失败 host=%s: %v", c.host, err)
 		return err
 	}
 
 	ct, err = smtp.NewClient(conn, c.host)
 	if err != nil {
-		log.Println(err)
+		logs.Error("SMTP 创建客户端失败 host=%s: %v", c.host, err)
 		return err
 	}
 
-	//if err := ct.StartTLS(tlsconfig);err != nil {
-	//	log.Println("StartTLS Error:",err,c.host,c.port)
-	//	return err
-	//}
-
-	//if err := ct.StartTLS(tlsconfig);err != nil {
-	//	fmt.Println(err)
-	//	return err
-	//}
-
-	fmt.Println(c.smtpAuth)
 	if ok, s := ct.Extension("AUTH"); ok {
 		logs.Info(s)
-		// Auth
 		if err = ct.Auth(c.smtpAuth); err != nil {
-			log.Println("Auth Error:",
-				err,
-				c.user,
-			)
+			logs.Error("SMTP 认证失败 user=%s: %v", c.user, err)
 			return err
 		}
 	}
-	// To && From
 	if err = ct.Mail(m.From); err != nil {
-		log.Println("Mail Error:", err, m.From)
+		logs.Error("SMTP MAIL 失败 from=%s: %v", m.From, err)
 		return err
 	}
-
 	for _, v := range m.To {
 		if err := ct.Rcpt(v); err != nil {
-			log.Println("Rcpt Error:", err, v)
+			logs.Error("SMTP RCPT 失败 to=%s: %v", v, err)
 			return err
 		}
 	}
-
-	// Data
 	w, err := ct.Data()
 	if err != nil {
-		log.Println("Data Object Error:", err)
+		logs.Error("SMTP DATA 失败: %v", err)
 		return err
 	}
-
 	_, err = w.Write(message.Bytes())
 	if err != nil {
-		log.Println("Write Data Object Error:", err)
+		logs.Error("SMTP 写正文失败: %v", err)
 		return err
 	}
-
 	err = w.Close()
 	if err != nil {
-		log.Println("Data Object Close Error:", err)
+		logs.Error("SMTP 关闭正文失败: %v", err)
 		return err
 	}
 

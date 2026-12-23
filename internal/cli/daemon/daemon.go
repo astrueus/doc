@@ -8,6 +8,7 @@ import (
 	"git.itopcms.com/astrueus/doc/internal/app"
 	cfg "git.itopcms.com/astrueus/doc/internal/config"
 	"git.itopcms.com/astrueus/doc/internal/controller"
+	"git.itopcms.com/astrueus/doc/internal/logging"
 	"git.itopcms.com/astrueus/doc/internal/middleware"
 	"git.itopcms.com/astrueus/doc/internal/router"
 	"github.com/beego/beego/v2/core/logs"
@@ -72,6 +73,7 @@ func (d *Daemon) Run() {
 }
 
 func (d *Daemon) Stop(s service.Service) error {
+	logging.Flush()
 	if service.Interactive() {
 		os.Exit(0)
 	}

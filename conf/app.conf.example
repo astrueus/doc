@@ -199,16 +199,22 @@ cache_aside_prefix = "${DOC_CACHE_ASIDE_PREFIX||doc:v1:}"
 
 #########日志储存配置##############
 [log]
-#日志保存路径，在linux上，自动创建的日志文件请不要删除，否则将无法写入日志
+# 日志保存目录。文件按本地日期命名，如 app-2026-12-22.log；在 linux 上请不要删除正在写入的日志文件
 log_path = "${DOC_LOG_PATH||./runtime/logs}"
-#每个文件保存的最大行数，默认值 1000000
+# 已不生效（保留兼容）：轮转按文件大小与天数，不按行数
 log_maxlines = "${DOC_LOG_MAX_LINES||1000000}"
-# 每个文件保存的最大尺寸，默认值是 1 << 28, //256 MB
+# 单个文件最大尺寸，单位 MB；填 ≥1048576 时按字节换算。留空默认 100MB。同一天写满后切成 .1、.2
 log_maxsize = "${DOC_LOG_MAX_SIZE}"
-# 是否按照每天 logrotate，默认是 true
-log_daily = "${DOC_LOG_DAILY||true}"
-# 文件最多保存多少天，默认保存 7 天
+# 旧日志最多保留多少天，默认 30 天
 log_maxdays = "${DOC_LOG_MAX_DAYS||30}"
+# 超过多少天的按日日志打成 YYYY-mm-dd.zip，默认 7；0 表示不压缩
+log_compress_after = "${DOC_LOG_COMPRESS_AFTER||7}"
+# 要单独成文件的级别，逗号分隔：debug,info,warn,error。不写或留空表示没有要单列的
+log_file_split = "${DOC_LOG_FILE_SPLIT}"
+# 合并组。不写或留空：除 split 以外的级别全部进 app-日期.log
+# 写了则只收点名的级别。组内逗号，组间 | ；可写前缀，如 error:error,warn|app:debug,info
+# 没写前缀的组依次用 app、app2、app3。含 | 的环境变量请加引号
+log_file_merge = "${DOC_LOG_FILE_MERGE}"
 # 日志级别（T4 起由 zap 严格执行）。默认 Info；生产可调为 Warning/Error。
 # 可选值： Emergency/Alert/Critical/Error/Warning/Notice/Informational/Debug/Trace
 log_level = "${DOC_LOG_LEVEL||Info}"

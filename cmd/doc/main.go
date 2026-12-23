@@ -7,6 +7,7 @@ import (
 
 	"git.itopcms.com/astrueus/doc/internal/cli"
 	"git.itopcms.com/astrueus/doc/internal/cli/daemon"
+	"git.itopcms.com/astrueus/doc/internal/logging"
 	_ "github.com/beego/beego/v2/server/web/session/memcache"
 	_ "github.com/beego/beego/v2/server/web/session/mysql"
 	_ "github.com/beego/beego/v2/server/web/session/redis"
@@ -50,7 +51,9 @@ func main() {
 		}
 	}
 
-	if err := cli.Execute(); err != nil {
+	err := cli.Execute()
+	logging.Flush()
+	if err != nil {
 		os.Exit(1)
 	}
 }

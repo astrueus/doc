@@ -57,7 +57,7 @@ func RegisterDataBase() {
 
 		if err := orm.RegisterDataBase("default", "mysql", dataSource); err != nil {
 			logs.Error("注册默认数据库失败->", err)
-			os.Exit(1)
+			logging.Exit(1)
 		}
 
 	} else if strings.EqualFold(dbadapter, "sqlite3") {
@@ -83,7 +83,7 @@ func RegisterDataBase() {
 		}
 	} else {
 		logs.Error("不支持的数据库类型.")
-		os.Exit(1)
+		logging.Exit(1)
 	}
 	logs.Info("数据库初始化完成.")
 }
@@ -122,7 +122,7 @@ func SuppressConsoleLogger() {
 	_ = logs.GetBeeLogger().DelLogger("console")
 }
 
-// RegisterLogger 注册日志（zap + lumberjack；beego/logs 经 shim 转发）
+// RegisterLogger 注册日志（zap + 按日期文件；beego/logs 经 shim 转发）
 func RegisterLogger(logDir string) {
 	g := cfg.MustGlobal()
 
@@ -141,8 +141,10 @@ func RegisterLogger(logDir string) {
 	})
 	if err != nil {
 		log.Printf("init zap logger failed: %v", err)
+		logging.Exit(1)
 		return
 	}
+	logging.Flush()
 	zap.ReplaceGlobals(logger)
 	logging.SetAdapterLogger(logger)
 	logging.RegisterBeeLoggerAdapter()
@@ -153,9 +155,11 @@ func RegisterLogger(logDir string) {
 
 	logs.SetLogFuncCall(true)
 	logs.EnableFuncCallDepth(true)
+	logs.SetLevel(logging.BeegoLevel(g.Log.Level))
 	if err := logs.SetLogger("zap", ""); err != nil {
 		log.Printf("set zap beego adapter failed: %v", err)
 	}
+	logging.CloseReplaced()
 	if g.Log.IsAsync {
 		logs.Async(1e3)
 	}
@@ -173,7 +177,7 @@ func RegisterFunction() {
 
 	if err != nil {
 		logs.Error("注册函数 config 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 	err = web.AddFuncMap("cdn", func(p string) string {
 		g := cfg.MustGlobal()
@@ -203,42 +207,42 @@ func RegisterFunction() {
 	})
 	if err != nil {
 		logs.Error("注册函数 cdn 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 
 	err = web.AddFuncMap("cdnjs", cfg.URLForWithCdnJs)
 	if err != nil {
 		logs.Error("注册函数 cdnjs 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 	err = web.AddFuncMap("cdncss", cfg.URLForWithCdnCss)
 	if err != nil {
 		logs.Error("注册函数 cdncss 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 	err = web.AddFuncMap("cdnimg", cfg.URLForWithCdnImage)
 	if err != nil {
 		logs.Error("注册函数 cdnimg 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 	//重写url生成，支持配置域名以及域名前缀
 	err = web.AddFuncMap("urlfor", cfg.URLFor)
 	if err != nil {
 		logs.Error("注册函数 urlfor 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 	err = web.AddFuncMap("date_format", func(t time.Time, format string) string {
 		return t.In(time.Local).Format(format)
 	})
 	if err != nil {
 		logs.Error("注册函数 date_format 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 
 	err = web.AddFuncMap("i18n", i18n.Tr)
 	if err != nil {
 		logs.Error("注册函数 i18n 出错 ->", err)
-		os.Exit(-1)
+		logging.Exit(-1)
 	}
 	langs := strings.Split("en-us|zh-cn", "|")
 	for _, lang := range langs {
@@ -321,10 +325,12 @@ func ResolveCommand(args []string) {
 	fonts := cfg.WorkingDir("web", "static", "fonts")
 
 	if !filetil.FileExists(fonts) {
-		log.Fatal("Font path not exist.")
+		logs.Error("字体目录不存在 path=%s", fonts)
+		logging.Exit(1)
 	}
 	if err := gocaptcha.SetFontPath(filepath.Join(cfg.WorkingDirectory, "web", "static", "fonts")); err != nil {
-		log.Fatal("读取字体失败 ->", err)
+		logs.Error("读取字体失败: %v", err)
+		logging.Exit(1)
 	}
 
 	RegisterDataBase()

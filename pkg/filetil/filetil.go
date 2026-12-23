@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/beego/beego/v2/core/logs"
 )
 
 //==================================
@@ -113,13 +115,13 @@ func CopyDir(source string, dest string) (err error) {
 			// create sub-directories - recursively
 			err = CopyDir(sourceFilePointer, destinationFilePointer)
 			if err != nil {
-				fmt.Println(err)
+				logs.Error("复制目录失败 src=%s dst=%s: %v", sourceFilePointer, destinationFilePointer, err)
 			}
 		} else {
 			// perform copy
 			err = CopyFile(sourceFilePointer, destinationFilePointer)
 			if err != nil {
-				fmt.Println(err)
+				logs.Error("复制文件失败 src=%s dst=%s: %v", sourceFilePointer, destinationFilePointer, err)
 			}
 		}
 

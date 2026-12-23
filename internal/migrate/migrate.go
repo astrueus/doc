@@ -16,13 +16,21 @@ package migrate
 
 import (
 	"container/list"
+	"errors"
 	"fmt"
-	"log"
 
 	"git.itopcms.com/astrueus/doc/internal/config"
+	"git.itopcms.com/astrueus/doc/internal/logging"
 	"git.itopcms.com/astrueus/doc/internal/model"
 	"github.com/beego/beego/v2/client/orm"
+	"github.com/beego/beego/v2/core/logs"
 )
+
+// fatal 记录迁移失败原因，刷出日志后退出。
+func fatal(err error) {
+	logs.Error("数据库迁移失败: %v", err)
+	logging.Exit(1)
+}
 
 var (
 	migrationList = &migrationCache{}
@@ -55,7 +63,7 @@ type migrationCache struct {
 
 func RunMigration() {
 	if migrationList.items == nil {
-		log.Fatal("migration list is not initialized; call RegisterMigration first")
+		fatal(errors.New("migration list is not initialized; call RegisterMigration first"))
 	}
 
 	migrate, err := model.NewMigration().FindFirst()
@@ -72,37 +80,37 @@ func RunMigration() {
 		if item, ok := el.Value.(MigrationDatabase); ok && item.Version() > migrate.Version {
 			err := item.ValidUpdate(migrate.Version)
 			if err != nil {
-				log.Fatal(err)
+				fatal(err)
 			}
 			err = item.ValidForBackupTableSchema()
 			if err != nil {
 				item.RollbackMigration()
-				log.Fatal(err)
+				fatal(err)
 			}
 			err = item.ValidForUpdateTableSchema()
 			if err != nil {
 				item.RollbackMigration()
-				log.Fatal(err)
+				fatal(err)
 			}
 			err = item.MigrationOldTableData()
 			if err != nil {
 				item.RollbackMigration()
-				log.Fatal(err)
+				fatal(err)
 			}
 			err = item.MigrationNewTableData()
 			if err != nil {
 				item.RollbackMigration()
-				log.Fatal(err)
+				fatal(err)
 			}
 			err = item.AddMigrationRecord(item.Version())
 			if err != nil {
 				item.RollbackMigration()
-				log.Fatal(err)
+				fatal(err)
 			}
 			err = item.MigrationCleanup()
 			if err != nil {
 				item.RollbackMigration()
-				log.Fatal(err)
+				fatal(err)
 			}
 		}
 	}

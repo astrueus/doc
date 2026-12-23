@@ -3,6 +3,7 @@ package logging
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/beego/beego/v2/core/logs"
@@ -106,5 +107,21 @@ func mapBeegoLevel(level int) zapcore.Level {
 		return zapcore.DebugLevel
 	default:
 		return zapcore.InfoLevel
+	}
+}
+
+// BeegoLevel 把 log_level 换成 beego 级别，供 logs.SetLevel 使用，口径与 parseLevel 一致。
+func BeegoLevel(level string) int {
+	switch strings.ToLower(strings.TrimSpace(level)) {
+	case "emergency", "alert", "critical", "error":
+		return logs.LevelError
+	case "warning", "warn":
+		return logs.LevelWarning
+	case "notice", "informational", "info":
+		return logs.LevelInformational
+	case "debug", "trace":
+		return logs.LevelDebug
+	default:
+		return logs.LevelInformational
 	}
 }

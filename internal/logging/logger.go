@@ -3,25 +3,56 @@ package logging
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"git.itopcms.com/astrueus/doc/internal/config"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
-	"gopkg.in/natefinch/lumberjack.v2"
 )
 
 // Options 配置 NewLogger。
 type Options struct {
 	// SuppressConsole 跳过 stderr 控制台 core（MCP stdio 用）。
 	SuppressConsole bool
-	// LogDir 为 log.log 所在目录（由调用方解析好）。
+	// LogDir 为按日期日志文件所在目录（由调用方解析好）。
 	LogDir string
 }
 
-// NewLogger 构建带 lumberjack 轮转的 zap logger。
+var (
+	fileMu      sync.Mutex
+	curWriters  []*dailyWriter
+	prevWriters []*dailyWriter
+	curStop     func()
+	prevStop    func()
+)
+
+func trackWriters(ws []*dailyWriter, stop func()) {
+	fileMu.Lock()
+	defer fileMu.Unlock()
+	if curWriters != nil || curStop != nil {
+		prevWriters, prevStop = curWriters, curStop
+	}
+	curWriters, curStop = ws, stop
+}
+
+// CloseReplaced 关闭被替换掉的写入器，并停止旧的归档协程。
+// 须在 zap 与 beego 适配器都切换完成之后调用。
+func CloseReplaced() {
+	fileMu.Lock()
+	old, stop := prevWriters, prevStop
+	prevWriters, prevStop = nil, nil
+	fileMu.Unlock()
+	if stop != nil {
+		stop()
+	}
+	for _, w := range old {
+		_ = w.Close()
+	}
+}
+
+// NewLogger 按分流结果构建多个按日期写入的 zap logger。
 // 文件格式跟随 sec.Format（默认 json），写入前剥离 ANSI。
 // 启用控制台时输出到 stderr 并保留颜色，绝不写 stdout。
 func NewLogger(sec config.LogSection, opts Options) (*zap.Logger, error) {
@@ -35,7 +66,10 @@ func NewLogger(sec config.LogSection, opts Options) (*zap.Logger, error) {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return nil, fmt.Errorf("create log dir: %w", err)
 	}
-	filename := filepath.Join(dir, "log.log")
+	routes, err := parseRoutes(sec.FileSplit, sec.FileMerge)
+	if err != nil {
+		return nil, err
+	}
 
 	maxSizeMB := 100
 	if sec.MaxSize > 0 {
@@ -48,32 +82,34 @@ func NewLogger(sec config.LogSection, opts Options) (*zap.Logger, error) {
 			maxSizeMB = sec.MaxSize
 		}
 	}
-	maxAge := sec.MaxDays
-	if maxAge <= 0 {
-		maxAge = 30
-	}
-	maxBackups := 30
-
-	fileWriter := zapcore.AddSync(&lumberjack.Logger{
-		Filename:   filename,
-		MaxSize:    maxSizeMB,
-		MaxBackups: maxBackups,
-		MaxAge:     maxAge,
-		Compress:   true,
-	})
-
-	level := parseLevel(sec.Level)
+	maxBytes := int64(maxSizeMB) * 1024 * 1024
+	minLevel := parseLevel(sec.Level)
 	fileEncoder := buildFileEncoder(sec.Format)
 
-	cores := []zapcore.Core{
-		stripANSICore{Core: zapcore.NewCore(fileEncoder, fileWriter, level)},
+	writers := make([]*dailyWriter, 0, len(routes))
+	cores := make([]zapcore.Core, 0, len(routes)+1)
+	for _, rt := range routes {
+		w := newDailyWriter(dir, rt.Prefix, maxBytes)
+		writers = append(writers, w)
+		levels := rt.Levels
+		enabler := zap.LevelEnablerFunc(func(l zapcore.Level) bool {
+			return minLevel.Enabled(l) && levels[levelName(l)]
+		})
+		cores = append(cores, stripANSICore{Core: zapcore.NewCore(fileEncoder, zapcore.AddSync(w), enabler)})
 	}
 	if !opts.SuppressConsole {
-		cores = append(cores, zapcore.NewCore(buildConsoleEncoder(true), zapcore.AddSync(os.Stderr), level))
+		cores = append(cores, zapcore.NewCore(buildConsoleEncoder(true), zapcore.AddSync(os.Stderr), minLevel))
 	}
 
+	maxDays := sec.MaxDays
+	if maxDays <= 0 {
+		maxDays = 30
+	}
+	stop := startArchiveLoop(dir, sec.CompressAfter, maxDays)
+	trackWriters(writers, stop)
+
 	// caller 由 beego LogMsg（shim）提供，不用 zap 栈，避免误导为 shim 路径。
-	logger := zap.New(zapcore.NewTee(cores...), zap.AddStacktrace(zapcore.ErrorLevel))
+	logger := zap.New(zapcore.NewTee(cores...), zap.AddStacktrace(zapcore.DPanicLevel))
 	return logger, nil
 }
 
