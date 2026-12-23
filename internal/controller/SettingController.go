@@ -1,7 +1,6 @@
 package controller
 
 import (
-	"fmt"
 	passutil "git.itopcms.com/astrueus/doc/pkg/password"
 	"os"
 	"path/filepath"
@@ -111,8 +110,6 @@ func (c *SettingController) Upload() {
 	y := int(y1)
 	width := int(w1)
 	height := int(h1)
-
-	fmt.Println(x, x1, y, y1)
 
 	fileName := "avatar_" + strconv.FormatInt(time.Now().UnixNano(), 16)
 

@@ -19,6 +19,7 @@ import (
 	"git.itopcms.com/astrueus/doc/internal/config"
 	"git.itopcms.com/astrueus/doc/internal/dto"
 	"git.itopcms.com/astrueus/doc/internal/i18n"
+	"git.itopcms.com/astrueus/doc/internal/logging"
 	"git.itopcms.com/astrueus/doc/internal/model"
 	"git.itopcms.com/astrueus/doc/internal/repository"
 	"git.itopcms.com/astrueus/doc/pkg/cryptil"
@@ -1250,7 +1251,7 @@ func (c *DocumentController) isReadable(identify, token string) *dto.BookResult 
 				if token != "" && strings.EqualFold(token, book.PrivateToken) {
 					c.SetSession(identify, token)
 				} else if token, ok := c.GetSession(identify).(string); !ok || !strings.EqualFold(token, book.PrivateToken) {
-					logs.Info("尝试访问文档但权限不足 ->", identify, token)
+					logs.Info("尝试访问文档但权限不足 identify=%s token=%s", identify, logging.MaskSecret(token))
 					c.ShowErrorPage(403, i18n.Tr(c.Lang, "message.no_permission"))
 				}
 			} else if password := c.GetString("bPassword", ""); !isOk && book.BookPassword != "" && password != "" {
@@ -1275,7 +1276,7 @@ func (c *DocumentController) isReadable(identify, token string) *dto.BookResult 
 						c.CustomAbort(200, body)
 					}
 				} else {
-					logs.Info("尝试访问文档但权限不足 ->", identify, token)
+					logs.Info("尝试访问文档但权限不足 identify=%s token=%s", identify, logging.MaskSecret(token))
 					c.ShowErrorPage(403, i18n.Tr(c.Lang, "message.no_permission"))
 				}
 			}
@@ -1286,8 +1287,7 @@ func (c *DocumentController) isReadable(identify, token string) *dto.BookResult 
 }
 
 func promptUserToLogIn(c *DocumentController) {
-	logs.Info("Access " + c.Ctx.Request.URL.RequestURI() + " not permitted.")
-	logs.Info("  Access will be redirected to login page(SessionId: " + c.CruSession.SessionID(context.TODO()) + ").")
+	logs.Info("未登录访问受限页面，跳转登录 path=%s", c.Ctx.Request.URL.Path)
 
 	if c.IsAjax() {
 		c.JsonResult(6000, i18n.Tr(c.Lang, "message.need_relogin"))

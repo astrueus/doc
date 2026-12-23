@@ -2,7 +2,13 @@
 
 ## Unreleased / Round 5
 
-其余任务：T14 见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)；T16 联邦登录见 [2.4.x/p01-federated-auth](docs/2.4.x/p01-federated-auth/)；日志规范见 [2.4.x/p03-logging](docs/2.4.x/p03-logging/)（仅规划）；Vite / 搜索等见 [round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.2**。
+其余任务：T14 见 [round-5-execution-plan.md](docs/round-5/round-5-execution-plan.md)；T16 联邦登录见 [2.4.x/p01-federated-auth](docs/2.4.x/p01-federated-auth/)；日志规范见 [2.4.x/p03-logging](docs/2.4.x/p03-logging/)；Vite / 搜索等见 [round-6-execution-plan.md](docs/round-6/round-6-execution-plan.md)。已交付项见 **2.3.0**～**2.4.2**。
+
+- 日志：未配置 `log_maxdays` 时默认保留天数由 7 天改为 30 天；`log_maxlines` 标注为不生效；删除 `log_daily`，日志一律按本地日期写入 `{前缀}-YYYY-mm-dd.log`
+- 日志：可用 `log_file_split`、`log_file_merge` 决定哪些级别单列、哪些合并；同一天写满后按 `.1`、`.2` 切分；超过 `log_compress_after` 天打成 `YYYY-mm-dd.zip`
+- 日志：不再写入 `log.log`。升级前的 `log.log` 不会自动迁移
+- 日志：去掉 SMTP 配置、项目令牌、SessionId 等敏感输出；退出前刷新异步日志；配置热重载不再泄漏日志文件句柄
+- 日志：导出转换、发信、复制文件等原先打到 stdout 的运行期输出，改为写入日志文件
 
 ## 2.4.2 — 2026-12-22
 

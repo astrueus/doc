@@ -106,14 +106,16 @@ type CacheSection struct {
 }
 
 type LogSection struct {
-	Path     string
-	MaxLines int
-	MaxSize  int
-	Daily    bool
-	MaxDays  int
-	Level    string
-	IsAsync  bool
-	Format   string // file format: json (default) | console; stderr always console-style
+	Path          string
+	MaxLines      int
+	MaxSize       int
+	MaxDays       int
+	FileSplit     string
+	FileMerge     string
+	CompressAfter int
+	Level         string
+	IsAsync       bool
+	Format        string // file format: json (default) | console; stderr always console-style
 }
 
 type UploadSection struct {
@@ -274,14 +276,16 @@ func readFromAppConfig() *Config {
 			AsidePrefix:    secString("cache", "cache_aside_prefix", "doc:v1:"),
 		},
 		Log: LogSection{
-			Path:     secString("log", "log_path", "./runtime/logs"),
-			MaxLines: secInt("log", "log_maxlines", 1000000),
-			MaxSize:  secInt("log", "log_maxsize", 0),
-			Daily:    secBool("log", "log_daily", true),
-			MaxDays:  secInt("log", "log_maxdays", 7),
-			Level:    secString("log", "log_level", "Info"),
-			IsAsync:  secBool("log", "log_is_async", true),
-			Format:   secString("log", "log_format", "json"),
+			Path:          secString("log", "log_path", "./runtime/logs"),
+			MaxLines:      secInt("log", "log_maxlines", 1000000),
+			MaxSize:       secInt("log", "log_maxsize", 0),
+			MaxDays:       secInt("log", "log_maxdays", 30),
+			FileSplit:     secString("log", "log_file_split", ""),
+			FileMerge:     secString("log", "log_file_merge", ""),
+			CompressAfter: secInt("log", "log_compress_after", 7),
+			Level:         secString("log", "log_level", "Info"),
+			IsAsync:       secBool("log", "log_is_async", true),
+			Format:        secString("log", "log_format", "json"),
 		},
 		Upload: UploadSection{
 			FileExt:   secString("upload", "upload_file_ext", "png|jpg|jpeg|gif|txt|doc|docx|pdf"),

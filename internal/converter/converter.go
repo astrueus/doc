@@ -16,6 +16,7 @@ import (
 	"git.itopcms.com/astrueus/doc/pkg/cryptil"
 	"git.itopcms.com/astrueus/doc/pkg/filetil"
 	"git.itopcms.com/astrueus/doc/pkg/ziptil"
+	"github.com/beego/beego/v2/core/logs"
 )
 
 type Converter struct {
@@ -158,13 +159,13 @@ func (convert *Converter) Convert() (err error) {
 
 			go func(convert *Converter) {
 				for _, v := range convert.Config.Format {
-					fmt.Println("convert to " + v)
+					logs.Info("开始转换导出格式 format=%s", v)
 					switch strings.ToLower(v) {
 					case "epub":
 						convert.process <- func() {
 							if err = convert.convertToEpub(); err != nil {
 								errs = append(errs, err.Error())
-								fmt.Println("转换EPUB文档失败：" + err.Error())
+								logs.Error("转换导出文档失败 format=%s: %v", v, err)
 							}
 						}
 
@@ -172,20 +173,20 @@ func (convert *Converter) Convert() (err error) {
 						convert.process <- func() {
 							if err = convert.convertToMobi(); err != nil {
 								errs = append(errs, err.Error())
-								fmt.Println("转换MOBI文档失败：" + err.Error())
+								logs.Error("转换导出文档失败 format=%s: %v", v, err)
 							}
 						}
 					case "pdf":
 						convert.process <- func() {
 							if err = convert.convertToPdf(); err != nil {
-								fmt.Println("转换PDF文档失败：" + err.Error())
+								logs.Error("转换导出文档失败 format=%s: %v", v, err)
 								errs = append(errs, err.Error())
 							}
 						}
 					case "docx":
 						convert.process <- func() {
 							if err = convert.convertToDocx(); err != nil {
-								fmt.Println("转换WORD文档失败：" + err.Error())
+								logs.Error("转换导出文档失败 format=%s: %v", v, err)
 								errs = append(errs, err.Error())
 							}
 						}
@@ -217,11 +218,11 @@ func (convert *Converter) Convert() (err error) {
 		} else {
 			err = convert.convertToPdf()
 			if err != nil {
-				fmt.Println(err)
+				logs.Error("转换 PDF 失败: %v", err)
 			}
 		}
 	} else {
-		fmt.Println("压缩目录出错" + err.Error())
+		logs.Error("压缩导出目录失败 path=%s: %v", convert.BasePath, err)
 	}
 	return
 }
@@ -446,7 +447,7 @@ func (this *Converter) generateContentOpf() (err error) {
 					}
 				}
 			} else {
-				fmt.Println(file.Path)
+				logs.Info("导出时跳过无扩展名文件 path=%s", file.Path)
 			}
 		}
 
@@ -491,14 +492,6 @@ func (this *Converter) convertToEpub() (err error) {
 		filepath.Join(this.OutputPath, "content.epub"),
 		filepath.Join(this.OutputPath, output, "book.epub"),
 	}
-	//cmd := exec.Command(ebookConvert, args...)
-	//
-	//if this.Debug {
-	//	fmt.Println(cmd.Args)
-	//}
-	//fmt.Println("正在转换EPUB文件", args[0])
-	//return cmd.Run()
-
 	return filetil.CopyFile(args[0], args[1])
 }
 
@@ -510,9 +503,9 @@ func (this *Converter) convertToMobi() (err error) {
 	}
 	cmd := exec.Command(ebookConvert, args...)
 	if this.Debug {
-		fmt.Println(cmd.Args)
+		logs.Debug("转换命令 args=%v", cmd.Args)
 	}
-	fmt.Println("正在转换 MOBI 文件", args[0])
+	logs.Info("正在转换导出文件 format=mobi path=%s", args[0])
 	return cmd.Run()
 }
 
@@ -561,9 +554,9 @@ func (this *Converter) convertToPdf() (err error) {
 
 	cmd := exec.Command(ebookConvert, args...)
 	if this.Debug {
-		fmt.Println(cmd.Args)
+		logs.Debug("转换命令 args=%v", cmd.Args)
 	}
-	fmt.Println("正在转换 PDF 文件", args[0])
+	logs.Info("正在转换导出文件 format=pdf path=%s", args[0])
 	return cmd.Run()
 }
 
@@ -595,8 +588,8 @@ func (this *Converter) convertToDocx() (err error) {
 	cmd := exec.Command(ebookConvert, args...)
 
 	if this.Debug {
-		fmt.Println(cmd.Args)
+		logs.Debug("转换命令 args=%v", cmd.Args)
 	}
-	fmt.Println("正在转换 DOCX 文件", args[0])
+	logs.Info("正在转换导出文件 format=docx path=%s", args[0])
 	return cmd.Run()
 }

@@ -43,3 +43,12 @@ model 不引用 controller / mcp / repository
 - 业务错误用 `internal/errs`；包装 `%w`；不要丢弃 error
 - 禁止拼接 SQL；LIKE 用 `pkg/sqltil.EscapeLike`
 - 不要提交 `conf/app.conf`、Token、`.env.release`；不要留 `fmt.Print` 调试
+
+## 日志
+
+- 统一用 `logs.*`；不要用 `fmt.Print*` / 标准库 `log.*` 代替日志（CLI 面向用户的提示、日志初始化之前的启动失败除外）
+- 不要输出密码、Token、SessionId、Cookie、完整凭据；确需定位时用 `logging.MaskSecret` 只留前 4 位；URL 只打 `Path`，不打带查询参数的 `RequestURI()`
+- 格式：动作 + 关键 ID + err，如 `logs.Error("删除文档失败 doc_id=%d: %v", id, err)`；不要只写 `logs.Error(err)`
+- 级别：用户输入错误、权限不足用 Info / Warn；系统或依赖故障用 Error；Debug 只用于排查
+- 记录致命错误后退出进程用 `logging.Exit(code)`，不要 `logs.Error` 后直接 `os.Exit`
+- MCP stdio 模式日志只走 stderr / 文件

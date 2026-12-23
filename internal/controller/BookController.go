@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"html/template"
 	"os"
 	"path/filepath"
@@ -835,11 +834,10 @@ func (c *BookController) SaveSort() {
 			doc.OrderSort = int(sort)
 			doc.ParentId = int(parentId)
 			if err := doc.InsertOrUpdate(); err != nil {
-				fmt.Printf("%s", err.Error())
-				logs.Error(err)
+				logs.Error("保存文档排序失败 doc_id=%d: %v", doc.DocumentId, err)
 			}
 		} else {
-			fmt.Printf("文档ID转换失败 => %+v", item)
+			logs.Info("文档ID转换失败 item=%+v", item)
 		}
 
 	}

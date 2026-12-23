@@ -2,8 +2,9 @@ package gopool
 
 import (
 	"errors"
-	"fmt"
 	"sync"
+
+	"github.com/beego/beego/v2/core/logs"
 )
 
 var (
@@ -70,7 +71,7 @@ func (pool *ChannelPool) Start() {
 				actual, isClosed := <-pool.worker
 				//当队列被关闭，则跳出循环
 				if actual == nil && !isClosed {
-					fmt.Println("工作队列已关闭")
+					logs.Info("工作队列已关闭")
 					break
 				}
 				limit := <-pool.limit
